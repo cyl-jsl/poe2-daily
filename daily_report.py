@@ -13,6 +13,8 @@ import time
 import urllib.parse
 import urllib.request
 
+import verify
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 API = "https://poe.ninja/poe2/api/economy"
 UA = "poe2-daily-report/0.1"
@@ -50,6 +52,9 @@ def load_tw():
         p = os.path.join(ROOT, "tw_names.json")
         if os.path.exists(p):
             m = json.load(open(p, encoding="utf-8"))
+    p = os.path.join(ROOT, "overrides.json")  # 手動修正永遠優先
+    if os.path.exists(p):
+        m.update({k: v for k, v in json.load(open(p, encoding="utf-8")).items() if not k.startswith("_")})
     return m
 
 
@@ -80,13 +85,37 @@ def collect(league):
                 "en": it.get("name", ln["id"]),
                 "div": ln.get("primaryValue") or 0.0,
                 "vol": ln.get("volumePrimaryValue") or 0.0,
-                "chg7": spark.get("totalChange"),
+                "chg7_raw": spark.get("totalChange"),  # 相對 base 通貨的漲跌
+                "base": ln.get("maxVolumeCurrency"),
             })
         time.sleep(1.5)
     return rows, rates
 
 
+def to_divine_change(rows):
+    """poe.ninja 的 7 日漲跌是相對各自主要交易通貨算的；統一換算成相對神聖石。"""
+    cur = {r["id"]: r for r in rows if r["type"] == "Currency"}
+
+    def chg(r, depth=0):
+        if r["id"] == "divine":
+            return 0.0
+        x = r.get("chg7_raw")
+        if x is None or depth > 3:
+            return None
+        base = r.get("base")
+        if base in (None, "divine"):
+            return x
+        b = cur.get(base)
+        bc = chg(b, depth + 1) if b else None
+        return None if bc is None else ((1 + x / 100) * (1 + bc / 100) - 1) * 100
+
+    for r in rows:
+        r["chg7"] = chg(r)
+
+
 def fmt_price(div, ex_per_div):
+    if div is None:
+        return "-"
     if div >= 1:
         return f"{div:.1f} 神聖石"
     ex = div * ex_per_div
@@ -113,6 +142,22 @@ def build(cfg):
     for r in rows:
         r["tw"] = tw(m, r["en"])
         r["ex"] = r["div"] * ex_per_div
+    to_divine_change(rows)
+
+    thr = float(cfg.get("pickup_threshold_ex", 1.0))
+    minvol = float(cfg.get("min_volume_div", 20.0))
+    by_name = {}
+    for r in rows:
+        by_name.setdefault(r["tw"], r)
+        by_name.setdefault(r["en"], r)
+    watch_rows = [by_name[w] for w in cfg.get("watch", []) if w in by_name]
+    top = sorted(rows, key=lambda r: -r["div"])[:20]
+    liquid = [r for r in rows if r["vol"] >= minvol and r["chg7"] is not None]
+    up = sorted(liquid, key=lambda r: -r["chg7"])[:15]
+
+    # 官方掛單交叉驗證：關注清單 → 最值錢 → 漲最多
+    order = [r["id"] for r in watch_rows + top + up]
+    n_ok, vstatus = verify.verify(league, rows, rates, order, int(cfg.get("max_verify_calls", 40)))
 
     os.makedirs(os.path.join(ROOT, "snapshots"), exist_ok=True)
     prev_date, prev = load_prev(today)
@@ -120,29 +165,45 @@ def build(cfg):
               open(os.path.join(ROOT, "snapshots", f"{today}.json"), "w", encoding="utf-8"),
               ensure_ascii=False)
 
-    thr = float(cfg.get("pickup_threshold_ex", 1.0))
-    minvol = float(cfg.get("min_volume_div", 2.0))
     P = lambda r: fmt_price(r["div"], ex_per_div)
-    S = []  # (title, note, header, rows)
 
-    top = sorted(rows, key=lambda r: -r["div"])[:20]
-    S.append(("最值錢 20 項", "地上看到一定要撿。價格是 poe.ninja 的成交估價。",
-              ["物品", "英文", "類別", "價格", "7 日"],
-              [[r["tw"], r["en"], r["cat"], P(r), pct(r["chg7"])] for r in top]))
+    def O(r):  # 官方欄位
+        if r.get("flag") == "不在兌換所":
+            return "不在兌換所"
+        if r.get("id") in verify.CORE:
+            return "（基準通貨）"
+        if "off" not in r:
+            return "未驗證"
+        if r["off"] is None:
+            return "無掛單"
+        few = "（掛單少，僅供參考）" if r["flag"] == "掛單少" else ""
+        mark = f" ⚠{r['flag']}" if r["flag"] in ("高估", "低估") else ""
+        return f"{fmt_price(r['off'], ex_per_div)}{mark}{few}"
+
+    S = []  # (title, note, header, rows)
+    if watch_rows or cfg.get("watch"):
+        wr = [[r["tw"], r["cat"], P(r), O(r), pct(r["chg7"])] for r in watch_rows]
+        wr += [[w, "-", "查不到", "-", "-"] for w in cfg.get("watch", []) if w not in by_name]
+        S.append(("你的關注清單", "在 watchlist.json 增減。",
+                  ["物品", "類別", "poe.ninja", "官方最低掛單", "7 日"], wr))
+
+    S.append(("最值錢 20 項", "地上看到一定要撿。標 ⚠ 的表示 poe.ninja 跟官方掛單差超過 2 倍，請以官方為準。",
+              ["物品", "英文", "類別", "poe.ninja", "官方最低掛單", "7 日"],
+              [[r["tw"], r["en"], r["cat"], P(r), O(r), pct(r["chg7"])] for r in top]))
 
     hot = sorted(rows, key=lambda r: -r["vol"])[:15]
-    S.append(("交易量最大 15 項", "最好賣、最不用擔心賣不掉的東西（交易量以神聖石計）。",
-              ["物品", "類別", "價格", "交易量", "7 日"],
+    S.append(("poe.ninja 估計交易額最大 15 項",
+              "交易額＝poe.ninja 的量×估價（神聖石），僅供參考：成對交易會重複計算，估價錯時也會跟著失真。",
+              ["物品", "類別", "poe.ninja", "估計交易額", "7 日"],
               [[r["tw"], r["cat"], P(r), f"{r['vol']:.0f}", pct(r["chg7"])] for r in hot]))
 
-    liquid = [r for r in rows if r["vol"] >= minvol and r["chg7"] is not None]
-    up = sorted(liquid, key=lambda r: -r["chg7"])[:10]
+    up_ok = [r for r in up if r.get("flag") not in ("高估", "無掛單")][:10]
     down = sorted(liquid, key=lambda r: r["chg7"])[:10]
-    S.append(("7 日漲最多", f"只算交易量 ≥ {minvol:g} 神聖石的，排除沒人買賣的假漲幅。",
-              ["物品", "類別", "價格", "7 日"],
-              [[r["tw"], r["cat"], P(r), pct(r["chg7"])] for r in up]))
-    S.append(("7 日跌最多", "手上有的話考慮早點賣。",
-              ["物品", "類別", "價格", "7 日"],
+    S.append(("7 日漲最多", f"相對神聖石計算；只算估計交易額 ≥ {minvol:g} 神聖石，並排除官方掛單對不上的。",
+              ["物品", "類別", "poe.ninja", "官方最低掛單", "7 日"],
+              [[r["tw"], r["cat"], P(r), O(r), pct(r["chg7"])] for r in up_ok]))
+    S.append(("7 日跌最多", "相對神聖石計算。手上有的話考慮早點賣。",
+              ["物品", "類別", "poe.ninja", "7 日"],
               [[r["tw"], r["cat"], P(r), pct(r["chg7"])] for r in down]))
 
     if prev:
@@ -152,7 +213,7 @@ def build(cfg):
             if p and p["div"] > 0 and r["vol"] >= minvol:
                 moves.append((r["div"] / p["div"] - 1, r, p))
         moves.sort(key=lambda x: -abs(x[0]))
-        S.append((f"跟上次（{prev_date}）比變動最大", "",
+        S.append((f"跟上次（{prev_date}）比變動最大", "相對神聖石計算。",
                   ["物品", "類別", "上次", "現在", "變動"],
                   [[r["tw"], r["cat"], fmt_price(p["div"], ex_per_div), P(r), pct(c * 100)]
                    for c, r, p in moves[:10]]))
@@ -161,25 +222,20 @@ def build(cfg):
     for t, label in TYPES:
         cat = [r for r in rows if r["type"] == t]
         skip = sorted([r for r in cat if round(r["ex"], 1) < thr], key=lambda r: r["div"])
+        sus = [r["tw"] for r in cat if r.get("flag") == "高估" and r not in skip]
         if cat:
             pick.append([label, f"{len(cat) - len(skip)} / {len(cat)}",
-                         "、".join(r["tw"] for r in skip) or "（全部值得撿）"])
-    S.append((f"撿取門檻：低於 {thr:g} 崇高石的可以不撿", "清單以外的同類物品都值得撿。之後做疊加過濾器時，這份清單會直接變成「隱藏」規則。",
-              ["類別", "值得撿 / 總數", "可以不撿"], pick))
+                         "、".join(r["tw"] for r in skip) or "（全部值得撿）",
+                         "、".join(sus) or "-"])
+    S.append((f"撿取門檻：低於 {thr:g} 崇高石的可以不撿",
+              "清單以外的同類物品都值得撿。「價格可疑」是 poe.ninja 高估、官方實際便宜很多的，做過濾器時不要當成高價。",
+              ["類別", "值得撿 / 總數", "可以不撿", "價格可疑"], pick))
 
-    watch = cfg.get("watch", [])
-    if watch:
-        wr = []
-        for w in watch:
-            hit = [r for r in rows if w in (r["tw"], r["en"])]
-            wr += [[r["tw"], r["cat"], P(r), pct(r["chg7"])] for r in hit] or [[w, "-", "查不到", "-"]]
-        S.insert(0, ("你的關注清單", "在 watchlist.json 增減。",
-                     ["物品", "類別", "價格", "7 日"], wr))
-
+    flagged = sum(1 for r in rows if r.get("flag") in ("高估", "低估"))  # 掛單少的不算
     head = (f"賽季 {league}｜{today}｜1 神聖石 = {ex_per_div:.0f} 崇高石"
-            f" = {rates.get('chaos', 0):.1f} 混沌石｜共 {len(rows)} 項")
+            f" = {rates.get('chaos', 0):.1f} 混沌石｜共 {len(rows)} 項｜"
+            f"官方掛單驗證 {n_ok} 項（{vstatus}），其中 {flagged} 項對不上")
     return today, head, S
-
 
 def pct(v):
     return "-" if v is None else f"{v:+.0f}%"
@@ -187,7 +243,7 @@ def pct(v):
 
 def to_md(head, S):
     out = ["# PoE2 每日行情報告", "", head, "",
-           "> 資料來源 poe.ninja（成交估價，不含傳奇裝備）。只讀資料，沒有交易。", ""]
+           "> 價格：poe.ninja 估價，並以官方交易所線上掛單（最低 5 筆的中位數）交叉驗證；不含傳奇裝備。只讀資料，沒有交易。", ""]
     for title, note, hdr, rows in S:
         out += [f"## {title}", ""] + ([note, ""] if note else [])
         out += ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
@@ -214,7 +270,7 @@ def to_html(head, S):
 
     b = [f"<!DOCTYPE html><html lang='zh-Hant'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>PoE2 每日行情</title>"
          f"<style>{css}</style><h1>PoE2 每日行情報告</h1><p>{html.escape(head)}</p>"
-         "<p class='note'>資料來源 poe.ninja（成交估價，不含傳奇裝備）。只讀資料，沒有交易。</p>"]
+         "<p class='note'>價格：poe.ninja 估價，並以官方交易所線上掛單（最低 5 筆的中位數）交叉驗證；不含傳奇裝備。只讀資料，沒有交易。</p>"]
     for title, note, hdr, rows in S:
         b.append(f"<h2>{html.escape(title)}</h2>")
         if note:
