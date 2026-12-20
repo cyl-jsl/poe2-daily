@@ -1,6 +1,6 @@
 """用官方交易所（trade2 exchange）的線上掛單交叉驗證 poe.ninja 的價格。
 
-官方限制：每 IP 每 15 秒 5 次、90 秒 10 次、300 秒 30 次，所以每次查詢間隔 10 秒。
+官方限制：兌換所每 IP 15 秒 5 次、90 秒 10 次、300 秒 30 次；依回傳的 X-Rate-Limit 標頭自動放慢。
 不登入、不密語、不交易，只讀掛單。
 """
 import json
@@ -19,18 +19,50 @@ FETCH_GAP = 1.5
 GAP = 11.0
 
 
+_ready = {}  # 限流政策 → 可以再送的時間
+
+
+def _pace(headers, key):
+    """依官方回傳的 X-Rate-Limit 標頭自動放慢：任一時間窗快滿就等到窗口過去。"""
+    rules = (headers.get("X-Rate-Limit-Ip") or "").split(",")
+    state = (headers.get("X-Rate-Limit-Ip-State") or "").split(",")
+    wait = 0
+    for rule, st in zip(rules, state):
+        try:
+            mx, period, _ = map(int, rule.split(":"))
+            cnt, _, penalty = map(int, st.split(":"))
+        except ValueError:
+            continue
+        if penalty:
+            wait = max(wait, penalty)
+        elif cnt >= mx - 1:
+            wait = max(wait, period)
+    if wait:
+        _ready[key] = max(_ready.get(key, 0), time.time() + wait + 1)
+
+
 def _req(url, body=None):
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
                                  headers={"User-Agent": UA, "Content-Type": "application/json"})
+    pol = "fetch" if "/fetch/" in url else "search" if "/search/" in url else "exchange"  # 三組各自限流
     for attempt in range(2):
+        delay = _ready.get(pol, 0) - time.time()
+        if delay > 0:
+            if delay > 400:
+                raise RuntimeError(f"官方限流要等 {delay:.0f} 秒")
+            time.sleep(delay)
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
+                _pace(r.headers, pol)
                 return json.load(r)
         except urllib.error.HTTPError as e:
+            _pace(e.headers, pol)
             wait = int(e.headers.get("Retry-After", "60"))
             if e.code == 429 and attempt == 0 and wait <= 90:
                 time.sleep(wait + 2)
                 continue
+            if e.code == 429:
+                raise RuntimeError(f"官方限流 429，要等 {wait} 秒") from e
             raise
 
 
@@ -81,20 +113,9 @@ def verify_by_search(league, rows, rates, max_items):
 
 
 def _post(league, have, want):
-    body = json.dumps({"query": {"status": {"option": "online"}, "have": have, "want": [want]},
-                       "sort": {"have": "asc"}, "engine": "new"}).encode()
-    req = urllib.request.Request(URL.format(league=urllib.parse.quote(league)), data=body,
-                                 headers={"User-Agent": UA, "Content-Type": "application/json"})
-    for attempt in range(2):
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
-        except urllib.error.HTTPError as e:
-            wait = int(e.headers.get("Retry-After", "60"))
-            if e.code == 429 and attempt == 0 and wait <= 90:
-                time.sleep(wait + 2)
-                continue
-            raise  # 等太久（官方可能鎖 30 分鐘）就放棄驗證，不拖垮排程
+    body = {"query": {"status": {"option": "online"}, "have": have, "want": [want]},
+            "sort": {"have": "asc"}, "engine": "new"}
+    return _req(URL.format(league=urllib.parse.quote(league)), body)
 
 
 CORE = {"divine", "exalted", "chaos"}
