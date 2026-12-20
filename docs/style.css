@@ -79,3 +79,7 @@ textarea:focus{outline:1px solid var(--gold)}
 .bar-row.me .bar-f{background:linear-gradient(90deg,#2f7d8a,var(--cyan))}
 .bar-v{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.bar-row{grid-template-columns:1fr;gap:4px}}
+.tier.um{border-left-color:#e08a3c}.um .lbl{color:#f0a35a}
+.u-row{display:grid;grid-template-columns:260px 1fr 130px;gap:12px;padding:6px 0;border-top:1px solid #22252f;font-size:14px}
+.u-names{color:#c9c4b8}.u-v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:800px){.u-row{grid-template-columns:1fr}.u-v{text-align:left}}
