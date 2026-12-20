@@ -8,7 +8,7 @@ import regex_builder
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("regex.html", "商人 regex"), ("valuer.html", "估價"),
+NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("regex.html", "商人 regex"), ("valuer.html", "估價"),
        ("system.html", "系統架構"), ("history.html", "歷史")]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -120,6 +120,7 @@ def index_html(ctx, cfg, updated):
                "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Jin-Daily；更新後重新選一次就會套用。</li>"
                "<li>只要規則檔：<a href='overlay.filter'>overlay.filter</a></li></ol></div></section>")
 
+    b.append(uniques_html(ctx.get("uniques"), ctx["m"] if "m" in ctx else {}))
     b.append(builds_html(ctx.get("builds"), cfg.get("my_class", "Infiltrator")))
 
     cats = sorted({r["cat"] for r in rows})
@@ -133,6 +134,25 @@ def index_html(ctx, cfg, updated):
              "<th data-k='vol'>估計交易額</th></tr></thead><tbody></tbody></table></div></section>")
     b.append(f"<script>const XD={xd};</script><script src='app.js'></script>")
     return page("今日行情", "".join(b), "今日行情", updated)
+
+
+def uniques_html(us, m):
+    if not us:
+        return ""
+    tw = lambda n: m.get(n, n)
+    def card(cls, label, note, items, key):
+        rows = "".join(
+            f"<div class='u-row'><div><b>{E(tw(i['base']))}</b> <small class='muted'>{E(i['base'])}</small></div>"
+            f"<div class='u-names'>" + "、".join(f"{E(tw(n))} <small class='muted'>{v:,.1f}</small>" for n, v in i['names'][:4])
+            + f"</div><div class='u-v'>{i[key]:,.1f} <small>神聖石</small></div></div>" for i in items)
+        return (f"<div class='tier {cls}'><div class='tier-h'><span class='lbl'>{label}</span>"
+                f"<span class='muted'>{note}｜{len(items)} 種基底</span></div>{rows}</div>")
+    return ("<section id='uniques'><h2>傳奇裝備：地上看到哪些要撿</h2><p class='note'>"
+            "傳奇裝備在地上只看得到基底名稱，所以用基底判斷。T0／T1 是這個基底上所有傳奇都值錢，不用鑑定直接撿；"
+            "「可能值錢」是同基底有貴有便宜，撿起來鑑定看看。符煉／符鍛版本是做出來的，地上不會掉，不列入。</p>"
+            + card("t0", "T0 傳奇", "所有傳奇都 ≥ 20 神聖石", us["t0"], "lo")
+            + card("t1", "T1 傳奇", "所有傳奇都 ≥ 2 神聖石", us["t1"], "lo")
+            + card("um", "可能值錢", "至少一件 ≥ 2 神聖石，鑑定看看", us["maybe"], "hi") + "</section>")
 
 
 def builds_html(bs, mine):

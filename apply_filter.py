@@ -21,9 +21,20 @@ def filter_dir():
     return os.path.join(buf.value, "My Games", "Path of Exile 2")
 
 
+def game_bases():
+    """pob2 離線資料裡的遊戲基底清單（有裝 pob2 才有）。"""
+    p = os.path.join(os.environ.get("LOCALAPPDATA", ""), "pob4agents2", "engine", "Data", "poe2", "zh-rTW", "items.json")
+    try:
+        import json
+        return set(json.load(open(p, encoding="utf-8"))["entries"])
+    except (OSError, ValueError, KeyError):
+        return set()
+
+
 def keep_known(overlay, base):
     """只保留基底過濾器（NeverSink）用過的物品名稱，遊戲不認得的名稱會讓整個過濾器載入失敗。"""
     known = set(re.findall(r'"([^"]+)"', base))
+    gear = known | game_bases()  # 傳奇裝的基底可以多信任遊戲資料的基底清單
     dropped, out, block = [], [], []
 
     def flush():
@@ -38,8 +49,9 @@ def keep_known(overlay, base):
             flush()
         if line.startswith("\tBaseType"):
             names = re.findall(r'"([^"]+)"', line)
-            ok = [n for n in names if n in known]
-            dropped += [n for n in names if n not in known]
+            ok_set = gear if any(l.startswith("\tRarity Unique") for l in block) else known
+            ok = [n for n in names if n in ok_set]
+            dropped += [n for n in names if n not in ok_set]
             if not ok:
                 continue
             line = "\tBaseType == " + " ".join(f'"{n}"' for n in ok)

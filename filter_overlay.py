@@ -37,7 +37,7 @@ def q(names):
     return " ".join('"' + n.replace('"', "") + '"' for n in sorted(names))
 
 
-def build_overlay(rows, today, league, t2_div, watch_names, valid_names):
+def build_overlay(rows, today, league, t2_div, watch_names, valid_names, unique_rules=""):
     tiers = {name: [] for name, _, _ in TIERS}
     gems = {name: [] for name, _, _ in TIERS}
     watch = []
@@ -78,7 +78,59 @@ def build_overlay(rows, today, league, t2_div, watch_names, valid_names):
             for lvl in sorted(lvls):
                 out += [f"Show # {name}（{base} 等級 {lvl}）", f"\tGemLevel == {lvl}",
                         f'\tBaseType == "{base}"'] + ["\t" + s for s in style] + [""]
+    if unique_rules:
+        out += [unique_rules]
     out += ["# Jin 每日行情疊加規則結束", "#" + "=" * 100, ""]
     summary = {name: len(tiers[name]) + len(gems[name]) for name, _, _ in TIERS}
     summary["關注清單"] = len(watch)
     return "\n".join(out), summary, tiers
+
+
+UNIQUE_TYPES = ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueJewels",
+                "UniqueFlasks", "UniqueCharms", "UniqueTablets"]
+VARIANT = re.compile(r"^(Runemastered|Runeforged) ")
+MAYBE_STYLE = ["SetFontSize 42", "SetTextColor 255 255 255 255", "SetBorderColor 0 240 240 255",
+               "SetBackgroundColor 188 96 37 255", "PlayAlertSound 2 250", "PlayEffect Orange",
+               "MinimapIcon 1 Orange Star"]
+
+
+def unique_groups(uniques, valid_names, min_listings=3):
+    """依基底分組地上掉落的傳奇裝。符煉／符鍛是之後做出來的版本，地上不會掉，排除。"""
+    groups = {}
+    for u in uniques:
+        b = u["baseType"]
+        if u.get("corrupted") or u.get("listingCount", 0) < min_listings:
+            continue
+        if VARIANT.match(b) and VARIANT.sub("", b) in valid_names:
+            continue
+        groups.setdefault(b, []).append(u)
+    return groups
+
+
+def build_unique_rules(uniques, valid_names, sure_t0=20.0, sure_t1=2.0, maybe_div=2.0):
+    """回傳 (規則文字, 摘要)：
+    T0／T1 傳奇：這個基底上所有傳奇都 ≥ 門檻，不用鑑定就知道值錢。
+    可能值錢：這個基底上至少一件 ≥ maybe_div，但也有便宜的，撿起來鑑定看看。"""
+    groups = unique_groups(uniques, valid_names)
+    t0, t1, maybe = [], [], []
+    for b, us in groups.items():
+        lo = min(u["primaryValue"] for u in us)
+        hi = max(u["primaryValue"] for u in us)
+        item = {"base": b, "lo": lo, "hi": hi,
+                "names": sorted(((u["name"], u["primaryValue"]) for u in us), key=lambda x: -x[1])}
+        if lo >= sure_t0:
+            t0.append(item)
+        elif lo >= sure_t1:
+            t1.append(item)
+        elif hi >= maybe_div:
+            maybe.append(item)
+    style = {name: st for name, _, st in TIERS}
+    out = []
+    for label, items, st in (("Unique T0", t0, style["T0 頂級"]), ("Unique T1", t1, style["T1 高價"]),
+                             ("Unique maybe", maybe, MAYBE_STYLE)):
+        if items:
+            out += [f"Show # {label}", "\tRarity Unique", f"\tBaseType == {q(i['base'] for i in items)}"] \
+                + ["\t" + s for s in st] + [""]
+    summary = {"t0": sorted(t0, key=lambda i: -i["lo"]), "t1": sorted(t1, key=lambda i: -i["lo"]),
+               "maybe": sorted(maybe, key=lambda i: -i["hi"])}
+    return "\n".join(out), summary

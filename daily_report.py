@@ -269,8 +269,17 @@ def add_filter(cfg, today, S, ctx):
     """產生 docs/overlay.filter，並在報告加一段摘要。"""
     t2_ex = float(cfg.get("filter_t2_ex", 20))
     watch = set(cfg.get("filter_highlight", []))  # 想在地上特別標亮的物品（預設不用）
+    uniques = []
+    for t in filter_overlay.UNIQUE_TYPES:
+        try:
+            uniques += fetch("stash/current/item/overview", {"league": ctx["league"], "type": t}).get("lines", [])
+        except Exception as e:  # 傳奇裝抓不到不影響其他規則
+            print("uniques:", t, e)
+        time.sleep(1.5)
+    utext, usum = filter_overlay.build_unique_rules(uniques, set(ctx["m"]))
+    ctx["uniques"] = usum
     text, summary, tiers = filter_overlay.build_overlay(
-        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]))
+        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]), utext)
     site = os.path.join(ROOT, "docs")
     os.makedirs(site, exist_ok=True)
     open(os.path.join(site, "overlay.filter"), "w", encoding="utf-8", newline="\n").write(text)
