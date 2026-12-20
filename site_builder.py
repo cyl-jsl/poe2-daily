@@ -8,7 +8,7 @@ import regex_builder
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#filter", "過濾器"), ("regex.html", "商人 regex"),
+NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("regex.html", "商人 regex"), ("valuer.html", "估價"),
        ("system.html", "系統架構"), ("history.html", "歷史")]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -115,6 +115,8 @@ def index_html(ctx, cfg, updated):
                "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Jin-Daily；更新後重新選一次就會套用。</li>"
                "<li>只要規則檔：<a href='overlay.filter'>overlay.filter</a></li></ol></div></section>")
 
+    b.append(builds_html(ctx.get("builds"), cfg.get("my_class", "Infiltrator")))
+
     cats = sorted({r["cat"] for r in rows})
     opts = "".join(f"<option>{E(c)}</option>" for c in cats)
     b.append("<section id='items'><h2>全部物品</h2><div class='tools'><input id='q' placeholder='搜尋中文或英文名稱'>"
@@ -126,6 +128,43 @@ def index_html(ctx, cfg, updated):
              "<th data-k='vol'>估計交易額</th></tr></thead><tbody></tbody></table></div></section>")
     b.append(f"<script>const XD={xd};</script><script src='app.js'></script>")
     return page("今日行情", "".join(b), "今日行情", updated)
+
+
+def builds_html(bs, mine):
+    if not bs or not bs.get("classes"):
+        return ""
+    top = max(c["pct"] for c in bs["classes"])
+    bars = []
+    for c in bs["classes"]:
+        arrow = "▲" if c["trend"] > 0 else "▼" if c["trend"] < 0 else "•"
+        cls = "up" if c["trend"] > 0 else "down" if c["trend"] < 0 else "muted"
+        d = c.get("delta")
+        dtxt = f"{d:+.1f} 百分點" if d is not None else ""
+        me = " me" if c["en"] == mine else ""
+        bars.append(f"<div class='bar-row{me}'><div class='bar-l'><b>{E(c['tw'])}</b> <small class='muted'>{E(c['en'])}</small>"
+                    f"{'<span class=chip>你</span>' if me else ''}</div><div class='bar-t'><div class='bar-f' "
+                    f"style='width:{c['pct'] / top * 100:.1f}%'></div></div><div class='bar-v'>{c['pct']:.1f}% "
+                    f"<span class='{cls}'>{arrow}</span> <small class='muted'>{dtxt}</small></div></div>")
+    since = f"；百分點變化相對 {bs['prev_date']}" if bs.get("prev_date") else ""
+    return (f"<section id='builds'><h2>熱門職業</h2><p class='note'>poe.ninja 收錄的 {bs['total']:,} 個角色，前 10 名升華職業占比；"
+            f"箭頭是 poe.ninja 標的近期走勢{since}。玩的人越多，該職業核心裝備與寶石的需求越大。"
+            f"技能與實況主構築請看 <a href='https://poe.ninja/poe2/builds/{E(bs.get('url') or '')}'>poe.ninja 構築頁</a>。</p>"
+            f"<div class='bars'>{''.join(bars)}</div></section>")
+
+
+VALUER_BODY = (
+    "<section class='hero'><p class='eyebrow'>VALUER</p><h1>貼上物品，馬上估價</h1>"
+    "<p class='lead'>在遊戲裡把滑鼠移到物品上按 <code>Ctrl+C</code>（稀有裝備建議按 <code>Ctrl+Alt+C</code>，會多出詞綴階層），"
+    "貼到下面。可以連續貼很多件，會一起算。全部在你的瀏覽器裡計算，不會上傳。</p></section>"
+    "<section><textarea id='in' rows='10' placeholder='物品種類: 可堆疊通貨&#10;稀有度: 通貨&#10;神聖石&#10;--------&#10;堆疊數量: 12 / 20'></textarea>"
+    "<div class='tools'><button class='cp' id='clr'>清空</button><span class='muted'>可堆疊物品用今日行情估價；稀有裝備依關鍵詞綴與階層判斷值不值得查價。</span></div>"
+    "<div id='sum'></div><div id='out'></div></section>"
+    "<section><div class='how'><b>稀有裝備怎麼判斷</b><ol>"
+    "<li>看有沒有值錢的詞綴：跑速 ≥25%、技能等級 +2、生命 ≥100、高抗性、精魂、攻速、高額點傷等，各有權重。</li>"
+    "<li>用 Ctrl+Alt+C 複製時，T1 詞綴另外加分。</li>"
+    "<li>分數高的標「值得查價」，再拿去交易網站查，或貼給 Claude 用 poe-market 查實際行情。"
+    "這是粗略篩選，不是價格；它不認得某些構築專用的組合。</li></ol></div></section>"
+    "<script>const XD={XD};</script><script src='valuer.js'></script>")
 
 
 def history_html(site, updated):
@@ -150,6 +189,8 @@ def publish(root, today, report_page, ctx, cfg):
         f"{today}.html": report_page,
         "data.json": data_json(ctx),
         "style.css": open(os.path.join(here, "web", "style.css"), encoding="utf-8").read(),
+        "valuer.js": open(os.path.join(here, "web", "valuer.js"), encoding="utf-8").read(),
+        "valuer.html": page("估價", VALUER_BODY.replace("{XD}", str(ctx["ex_per_div"])), "估價", updated),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
         "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),

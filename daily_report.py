@@ -13,6 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 
+import builds
 import filter_overlay
 import site_builder
 import verify
@@ -159,11 +160,21 @@ def build(cfg):
 
     # 官方掛單交叉驗證：關注清單 → 最值錢 → 漲最多
     order = [r["id"] for r in watch_rows + top + up]
+    n_gem, gstatus = verify.verify_by_search(league, rows, rates, int(cfg.get("max_gem_checks", 12)))
     n_ok, vstatus = verify.verify(league, rows, rates, order, int(cfg.get("max_verify_calls", 40)))
+    n_ok += n_gem
+    if gstatus != "ok":
+        vstatus += f"；寶石搜尋{gstatus}"
+
+    try:
+        bstat = builds.with_change(ROOT, today, builds.fetch(league))
+    except Exception as e:  # 構築統計抓不到不影響報告
+        print("builds:", e)
+        bstat = None
 
     os.makedirs(os.path.join(ROOT, "snapshots"), exist_ok=True)
     prev_date, prev = load_prev(today)
-    json.dump({"date": today, "league": league, "rates": rates, "rows": rows},
+    json.dump({"date": today, "league": league, "rates": rates, "rows": rows, "builds": bstat},
               open(os.path.join(ROOT, "snapshots", f"{today}.json"), "w", encoding="utf-8"),
               ensure_ascii=False)
 
@@ -241,7 +252,7 @@ def build(cfg):
            "today": today, "n_ok": n_ok, "vstatus": vstatus, "flagged": flagged,
            "watch": [r["id"] for r in watch_rows], "watch_missing": [w for w in cfg.get("watch", []) if w not in by_name],
            "top": [r["id"] for r in top], "up": [r["id"] for r in up_ok], "down": [r["id"] for r in down],
-           "minvol": minvol, "thr": thr}
+           "minvol": minvol, "thr": thr, "builds": bstat}
     return today, head, S, ctx
 
 

@@ -11,5 +11,6 @@
   "pickup_threshold_ex": 1.0,
   "min_volume_div": 20.0,
   "max_verify_calls": 40,
-  "filter_t2_ex": 20
+  "filter_t2_ex": 20,
+  "max_gem_checks": 12
 }

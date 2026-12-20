@@ -12,7 +12,71 @@ import urllib.request
 
 UA = "poe2-daily-report/0.2"
 URL = "https://www.pathofexile.com/api/trade2/exchange/poe2/{league}"
+SEARCH = "https://www.pathofexile.com/api/trade2/search/poe2/{league}"
+FETCH = "https://www.pathofexile.com/api/trade2/fetch/{ids}?query={qid}"
+SEARCH_GAP = 5.0  # 物品搜尋：每 IP 60 秒 15 次
 GAP = 11.0
+
+
+def _req(url, body=None):
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
+                                 headers={"User-Agent": UA, "Content-Type": "application/json"})
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            wait = int(e.headers.get("Retry-After", "60"))
+            if e.code == 429 and attempt == 0 and wait <= 90:
+                time.sleep(wait + 2)
+                continue
+            raise
+
+
+def search_ask(league, name, rates):
+    """物品搜尋（不在兌換所的東西，例如傳承輔助寶石）：按價格排序取最低 10 筆，回傳 (最低 5 筆中位數, 掛單總數)。"""
+    to_div = {"divine": 1.0, "exalted": 1 / rates["exalted"], "chaos": 1 / rates["chaos"]}
+    q = {"query": {"status": {"option": "online"}, "type": name,
+                   "filters": {"trade_filters": {"filters": {"sale_type": {"option": "priced"}}}}},
+         "sort": {"price": "asc"}}
+    lg = urllib.parse.quote(league)
+    d = _req(SEARCH.format(league=lg), q)
+    time.sleep(SEARCH_GAP)
+    ids = (d.get("result") or [])[:10]
+    if not ids:
+        return None, 0
+    f = _req(FETCH.format(ids=",".join(ids), qid=d["id"]))
+    time.sleep(SEARCH_GAP)
+    prices = sorted(p["amount"] * to_div[p["currency"]] for x in f.get("result") or []
+                    for p in [(x.get("listing") or {}).get("price") or {}] if p.get("currency") in to_div)
+    if not prices:
+        return None, d.get("total", 0)
+    return statistics.median(prices[:5]), d.get("total", len(prices))
+
+
+def judge(r, ask, n):
+    r["off"], r["off_n"] = ask, n
+    if ask and n < 3:
+        r["flag"] = "掛單少"
+    elif ask:
+        ratio = r["div"] / ask
+        r["flag"] = "高估" if ratio > 2 else "低估" if ratio < 0.5 else "相符"
+    else:
+        r["flag"] = "無掛單"
+
+
+def verify_by_search(league, rows, rates, max_items):
+    """傳承輔助寶石：依 poe.ninja 價格由高到低，用物品搜尋驗證前 max_items 項。"""
+    gems = sorted((r for r in rows if r.get("type") in NOT_EXCHANGE), key=lambda r: -r["div"])
+    done = 0
+    for r in gems[:max_items]:
+        try:
+            ask, n = search_ask(league, r["en"], rates)
+        except Exception as e:
+            return done, f"中斷（{type(e).__name__}: {str(e)[:60]}）"
+        judge(r, ask, n)
+        done += 1
+    return done, "ok"
 
 
 def _post(league, have, want):
@@ -78,8 +142,7 @@ def verify(league, rows, rates, ids, max_calls):
         r = by_id.get(i)
         if not r or i in CORE or "off" in r or "flag" in r:
             continue
-        if r.get("type") in NOT_EXCHANGE:  # 用物品搜尋才查得到，兌換所沒有
-            r["flag"] = "不在兌換所"
+        if r.get("type") in NOT_EXCHANGE:  # 交給 verify_by_search
             continue
         if calls + 3 > max_calls:
             status = "已達查詢上限"
@@ -94,13 +157,6 @@ def verify(league, rows, rates, ids, max_calls):
             status = f"中斷（{type(e).__name__}: {str(e)[:60]}）"
             break
         calls += used
-        r["off"], r["off_n"] = ask, n
-        if ask and n < 3:
-            r["flag"] = "掛單少"
-        elif ask:
-            ratio = r["div"] / ask
-            r["flag"] = "高估" if ratio > 2 else "低估" if ratio < 0.5 else "相符"
-        else:
-            r["flag"] = "無掛單"
+        judge(r, ask, n)
         done += 1
     return done, status
