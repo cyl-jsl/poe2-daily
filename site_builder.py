@@ -4,10 +4,11 @@ import html
 import json
 import os
 
+import regex_builder
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#filter", "過濾器"),
+NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#filter", "過濾器"), ("regex.html", "商人 regex"),
        ("system.html", "系統架構"), ("history.html", "歷史")]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -151,6 +152,7 @@ def publish(root, today, report_page, ctx, cfg):
         "style.css": open(os.path.join(here, "web", "style.css"), encoding="utf-8").read(),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
+        "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),
         "system.html": page("系統架構", site_system.body(ctx, cfg), "系統架構", updated),
     }
     for name, text in files.items():
