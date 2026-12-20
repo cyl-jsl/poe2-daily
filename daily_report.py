@@ -212,7 +212,7 @@ def to_html(head, S):
             return f'<td class="down">{s}</td>'
         return f"<td>{s}</td>"
 
-    b = [f"<!DOCTYPE html><html lang='zh-Hant'><meta charset='utf-8'><title>PoE2 每日行情</title>"
+    b = [f"<!DOCTYPE html><html lang='zh-Hant'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>PoE2 每日行情</title>"
          f"<style>{css}</style><h1>PoE2 每日行情報告</h1><p>{html.escape(head)}</p>"
          "<p class='note'>資料來源 poe.ninja（成交估價，不含傳奇裝備）。只讀資料，沒有交易。</p>"]
     for title, note, hdr, rows in S:
@@ -238,7 +238,21 @@ def main():
     page = to_html(head, S)
     open(os.path.join(rep, f"{today}.html"), "w", encoding="utf-8").write(page)
     open(os.path.join(rep, "latest.html"), "w", encoding="utf-8").write(page)
+    publish_site(today, page)
     print(os.path.join(rep, f"{today}.html"))
+
+
+def publish_site(today, page):
+    """GitHub Pages 網站：docs/index.html 是最新一份，底下附歷史報告連結。"""
+    site = os.path.join(ROOT, "docs")
+    os.makedirs(site, exist_ok=True)
+    open(os.path.join(site, ".nojekyll"), "w").close()
+    open(os.path.join(site, f"{today}.html"), "w", encoding="utf-8").write(page)
+    days = sorted((f[:10] for f in os.listdir(site) if f[:4].isdigit() and f.endswith(".html")),
+                  reverse=True)
+    links = "".join(f"<li><a href='{d}.html' style='color:#8ab4f8'>{d}</a></li>" for d in days[:60])
+    archive = f"<h2>歷史報告</h2><ul>{links}</ul>"
+    open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(page + archive)
 
 
 if __name__ == "__main__":

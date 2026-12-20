@@ -2,6 +2,7 @@
 
 每天台灣時間早上 8 點由 GitHub Actions 自動產生（國際服，資料來源 poe.ninja 經濟 API）。
 
+- 網頁版：https://cyl-jsl.github.io/poe2-daily/
 - 最新報告：[reports/latest.md](reports/latest.md)
 - 歷史報告：[reports/](reports/)
 - 關注清單與撿取門檻：[watchlist.json](watchlist.json)
