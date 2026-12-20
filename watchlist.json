@@ -1,0 +1,13 @@
+{
+  "_說明": "Jin 自己關注的物品，用港台名稱或英文名稱都可以。報告會另外列出它們今天的價格。",
+  "league": "Conquerors of Wraeclast",
+  "watch": [
+    "斯卡沃的天空符文",
+    "菲恩絲的苦痛符文",
+    "神聖石",
+    "崇高石",
+    "混沌石"
+  ],
+  "pickup_threshold_ex": 1.0,
+  "min_volume_div": 2.0
+}

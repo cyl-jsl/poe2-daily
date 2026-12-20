@@ -1,0 +1,37 @@
+name: PoE2 每日行情報告
+
+on:
+  schedule:
+    - cron: "0 0 * * *"   # UTC 00:00 = 台灣早上 8 點（GitHub 可能延遲數分鐘）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: 產生報告
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python3 daily_report.py
+
+      - name: 提交報告
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports snapshots
+          if git diff --cached --quiet; then
+            echo "沒有變更"
+          else
+            git commit -m "report: $(TZ=Asia/Taipei date +%F)"
+            git push
+          fi
