@@ -1,0 +1,158 @@
+"""產生 GitHub Pages 網站（docs/）：首頁儀表板、全部物品、過濾器、系統架構、歷史。"""
+import datetime as dt
+import html
+import json
+import os
+
+import site_system
+
+E = html.escape
+NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#filter", "過濾器"),
+       ("system.html", "系統架構"), ("history.html", "歷史")]
+TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
+
+
+def price(div, ex_per_div):
+    if div is None:
+        return "-"
+    if div >= 1:
+        return f"{div:,.1f} <small>神聖石</small>"
+    ex = div * ex_per_div
+    return f"{ex:,.1f} <small>崇高石</small>" if ex >= 0.1 else f"{ex:.2f} <small>崇高石</small>"
+
+
+def chg(v):
+    if v is None:
+        return '<span class="muted">-</span>'
+    cls = "up" if v > 0 else "down" if v < 0 else "muted"
+    return f'<span class="{cls}">{v:+.0f}%</span>'
+
+
+def badge(r, ex_per_div):
+    f = r.get("flag")
+    if r["id"] in ("divine", "exalted", "chaos"):
+        return '<span class="badge base">基準通貨</span>'
+    if f == "相符":
+        return f'<span class="badge ok">官方 {price(r["off"], ex_per_div)}</span>'
+    if f in ("高估", "低估"):
+        return f'<span class="badge warn">⚠ {f}｜官方 {price(r["off"], ex_per_div)}</span>'
+    if f == "掛單少":
+        return f'<span class="badge thin">掛單少｜官方 {price(r["off"], ex_per_div)}</span>'
+    if f == "無掛單":
+        return '<span class="badge thin">官方無掛單</span>'
+    if f == "不在兌換所":
+        return '<span class="badge na">不在兌換所</span>'
+    return '<span class="badge na">未驗證</span>'
+
+
+def page(title, body, active, updated):
+    nav = "".join(f'<a href="{h}"{" class=on" if t == active else ""}>{t}</a>' for h, t in NAV)
+    return (f"<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'>"
+            f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>{E(title)}｜PoE2 每日行情</title><link rel='stylesheet' href='style.css'></head><body>"
+            f"<header class='top'><div class='wrap bar'><a class='brand' href='index.html'>"
+            f"<span class='gem'></span>PoE2 每日行情</a><nav>{nav}</nav></div></header>"
+            f"<main class='wrap'>{body}</main>"
+            f"<footer class='wrap foot'>更新於 {E(updated)}（台灣時間）｜資料：poe.ninja 經濟 API、官方交易所線上掛單"
+            f"｜只讀資料，不密語、不交易｜<a href='https://github.com/cyl-jsl/poe2-daily'>原始碼</a></footer>"
+            f"</body></html>")
+
+
+def table(rows, ex_per_div, cols=("item", "cat", "ninja", "official", "chg")):
+    head = {"item": "物品", "cat": "類別", "ninja": "poe.ninja", "official": "官方驗證", "chg": "7 日"}
+    out = ["<div class='tbl'><table><thead><tr>" + "".join(f"<th>{head[c]}</th>" for c in cols) + "</tr></thead><tbody>"]
+    for r in rows:
+        cell = {"item": f"<b>{E(r['tw'])}</b><br><small class='muted'>{E(r['en'])}</small>",
+                "cat": f"<span class='cat'>{E(r['cat'])}</span>", "ninja": price(r["div"], ex_per_div),
+                "official": badge(r, ex_per_div), "chg": chg(r.get("chg7"))}
+        out.append("<tr>" + "".join(f"<td class='c-{c}'>{cell[c]}</td>" for c in cols) + "</tr>")
+    out.append("</tbody></table></div>")
+    return "".join(out)
+
+
+def kpi(label, value, sub=""):
+    return f"<div class='kpi'><div class='k-l'>{label}</div><div class='k-v'>{value}</div><div class='k-s'>{sub}</div></div>"
+
+
+def index_html(ctx, cfg, updated):
+    rows, xd = ctx["rows"], ctx["ex_per_div"]
+    by = {r["id"]: r for r in rows}
+    pick = lambda ids: [by[i] for i in ids if i in by]
+    fs = ctx.get("filter_summary", {})
+    tw = {r["en"]: r["tw"] for r in rows}
+    b = [f"<section class='hero'><p class='eyebrow'>{E(ctx['league'])}｜國際服</p>"
+         f"<h1>今天地上什麼值得撿</h1><p class='lead'>每天早上 8 點自動整理 poe.ninja 行情，用官方交易所掛單交叉驗證，"
+         f"再轉成疊加在 NeverSink 上的物品過濾器。</p><div class='kpis'>"
+         + kpi("1 神聖石", f"{xd:,.0f}", f"崇高石｜= {ctx['rates'].get('chaos', 0):.1f} 混沌石")
+         + kpi("追蹤物品", f"{len(rows)}", "14 類可堆疊物品")
+         + kpi("官方驗證", f"{ctx['n_ok']}", f"項｜{ctx['flagged']} 項對不上｜{E(ctx['vstatus'])}")
+         + kpi("過濾器升級", f"{sum(v for k, v in fs.items() if k.startswith('T'))}",
+               f"T0 {fs.get('T0 頂級', 0)}｜T1 {fs.get('T1 高價', 0)}｜T2 {fs.get('T2 值得撿', 0)}")
+         + "</div></section>"]
+
+    w = pick(ctx["watch"])
+    if w:
+        b.append("<section><h2>你的關注清單</h2><p class='note'>在 watchlist.json 增減。</p>" + table(w, xd) + "</section>")
+    b.append("<section><h2>最值錢 20 項</h2><p class='note'>地上看到一定要撿。標 ⚠ 的表示 poe.ninja 跟官方掛單差超過 2 倍，請以官方為準。</p>"
+             + table(pick(ctx["top"]), xd) + "</section>")
+    b.append("<section class='two'><div><h2>7 日漲最多</h2><p class='note'>相對神聖石計算；已排除官方掛單對不上的。</p>"
+             + table(pick(ctx["up"]), xd, ("item", "ninja", "official", "chg")) + "</div><div><h2>7 日跌最多</h2>"
+             "<p class='note'>相對神聖石計算。手上有的話考慮早點賣。</p>"
+             + table(pick(ctx["down"]), xd, ("item", "ninja", "chg")) + "</div></section>")
+
+    tiers = ctx.get("filter_tiers", {})
+    cards = []
+    for name, lo in (("T0 頂級", "≥ 20 神聖石"), ("T1 高價", "≥ 2 神聖石"), ("T2 值得撿", f"≥ {ctx.get('t2_ex', 20):g} 崇高石")):
+        names = tiers.get(name, [])
+        chips = "".join(f"<span class='chip'>{E(tw.get(n, n))}</span>" for n in names[:60])
+        more = f"<span class='chip muted'>…還有 {len(names) - 60} 項</span>" if len(names) > 60 else ""
+        cards.append(f"<div class='tier {TIER_CLASS[name]}'><div class='tier-h'><span class='lbl'>{name}</span>"
+                     f"<span class='muted'>{lo}｜{fs.get(name, 0)} 項</span></div><div class='chips'>{chips}{more}</div></div>")
+    b.append("<section id='filter'><h2>今天的過濾器疊加規則</h2><p class='note'>只把今天值錢的物品升級，不隱藏任何東西；"
+             "被官方驗證為「高估」的不升級。未切割寶石依等級另外判斷。</p>" + "".join(cards)
+             + "<div class='how'><b>怎麼用</b><ol><li>本機排程每天 8:45、登入時、每 3 小時自動合併成 <code>Jin-Daily.filter</code>。</li>"
+               "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Jin-Daily；更新後重新選一次就會套用。</li>"
+               "<li>只要規則檔：<a href='overlay.filter'>overlay.filter</a></li></ol></div></section>")
+
+    cats = sorted({r["cat"] for r in rows})
+    opts = "".join(f"<option>{E(c)}</option>" for c in cats)
+    b.append("<section id='items'><h2>全部物品</h2><div class='tools'><input id='q' placeholder='搜尋中文或英文名稱'>"
+             f"<select id='cat'><option value=''>全部類別</option>{opts}</select>"
+             "<select id='vf'><option value=''>全部驗證狀態</option><option>相符</option><option>高估</option><option>低估</option>"
+             "<option>掛單少</option><option>未驗證</option></select><span id='cnt' class='muted'></span></div>"
+             "<div class='tbl'><table id='all'><thead><tr><th data-k='tw'>物品</th><th data-k='cat'>類別</th>"
+             "<th data-k='div'>poe.ninja ▾</th><th data-k='flag'>官方驗證</th><th data-k='chg7'>7 日</th>"
+             "<th data-k='vol'>估計交易額</th></tr></thead><tbody></tbody></table></div></section>")
+    b.append(f"<script>const XD={xd};</script><script src='app.js'></script>")
+    return page("今日行情", "".join(b), "今日行情", updated)
+
+
+def history_html(site, updated):
+    days = sorted((f[:10] for f in os.listdir(site) if f[:4].isdigit() and f.endswith(".html")), reverse=True)
+    items = "".join(f"<li><a href='{d}.html'>{d}</a></li>" for d in days)
+    body = f"<section><h1>歷史報告</h1><p class='note'>每天一份，保留原始表格版。</p><ul class='days'>{items}</ul></section>"
+    return page("歷史", body, "歷史", updated)
+
+
+def data_json(ctx):
+    keep = ("id", "tw", "en", "cat", "div", "chg7", "vol", "flag", "off", "off_n")
+    return json.dumps([{k: r.get(k) for k in keep} for r in ctx["rows"]], ensure_ascii=False, separators=(",", ":"))
+
+
+def publish(root, today, report_page, ctx, cfg):
+    site = os.path.join(root, "docs")
+    os.makedirs(site, exist_ok=True)
+    updated = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+    here = os.path.dirname(os.path.abspath(__file__))
+    files = {
+        ".nojekyll": "",
+        f"{today}.html": report_page,
+        "data.json": data_json(ctx),
+        "style.css": open(os.path.join(here, "web", "style.css"), encoding="utf-8").read(),
+        "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
+        "index.html": index_html(ctx, cfg, updated),
+        "system.html": page("系統架構", site_system.body(ctx, cfg), "系統架構", updated),
+    }
+    for name, text in files.items():
+        open(os.path.join(site, name), "w", encoding="utf-8", newline="\n").write(text)
+    open(os.path.join(site, "history.html"), "w", encoding="utf-8").write(history_html(site, updated))

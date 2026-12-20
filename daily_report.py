@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 
 import filter_overlay
+import site_builder
 import verify
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -236,7 +237,11 @@ def build(cfg):
     head = (f"賽季 {league}｜{today}｜1 神聖石 = {ex_per_div:.0f} 崇高石"
             f" = {rates.get('chaos', 0):.1f} 混沌石｜共 {len(rows)} 項｜"
             f"官方掛單驗證 {n_ok} 項（{vstatus}），其中 {flagged} 項對不上")
-    ctx = {"rows": rows, "league": league, "ex_per_div": ex_per_div, "m": m}
+    ctx = {"rows": rows, "league": league, "ex_per_div": ex_per_div, "m": m, "rates": rates,
+           "today": today, "n_ok": n_ok, "vstatus": vstatus, "flagged": flagged,
+           "watch": [r["id"] for r in watch_rows], "watch_missing": [w for w in cfg.get("watch", []) if w not in by_name],
+           "top": [r["id"] for r in top], "up": [r["id"] for r in up_ok], "down": [r["id"] for r in down],
+           "minvol": minvol, "thr": thr}
     return today, head, S, ctx
 
 
@@ -249,6 +254,7 @@ def add_filter(cfg, today, S, ctx):
     site = os.path.join(ROOT, "docs")
     os.makedirs(site, exist_ok=True)
     open(os.path.join(site, "overlay.filter"), "w", encoding="utf-8", newline="\n").write(text)
+    ctx.update(filter_summary=summary, filter_tiers=tiers, t2_ex=t2_ex)
     tw = {r["en"]: r["tw"] for r in ctx["rows"]}
     rows = [[k, str(v)] for k, v in summary.items()]
     for name in ("T0 頂級", "T1 高價"):
@@ -318,21 +324,8 @@ def main():
     page = to_html(head, S)
     open(os.path.join(rep, f"{today}.html"), "w", encoding="utf-8").write(page)
     open(os.path.join(rep, "latest.html"), "w", encoding="utf-8").write(page)
-    publish_site(today, page)
+    site_builder.publish(ROOT, today, page, ctx, cfg)
     print(os.path.join(rep, f"{today}.html"))
-
-
-def publish_site(today, page):
-    """GitHub Pages 網站：docs/index.html 是最新一份，底下附歷史報告連結。"""
-    site = os.path.join(ROOT, "docs")
-    os.makedirs(site, exist_ok=True)
-    open(os.path.join(site, ".nojekyll"), "w").close()
-    open(os.path.join(site, f"{today}.html"), "w", encoding="utf-8").write(page)
-    days = sorted((f[:10] for f in os.listdir(site) if f[:4].isdigit() and f.endswith(".html")),
-                  reverse=True)
-    links = "".join(f"<li><a href='{d}.html' style='color:#8ab4f8'>{d}</a></li>" for d in days[:60])
-    archive = f"<h2>歷史報告</h2><ul>{links}</ul>"
-    open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(page + archive)
 
 
 if __name__ == "__main__":
