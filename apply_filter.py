@@ -9,7 +9,7 @@ import sys
 import urllib.request
 
 OVERLAY_URL = "https://cyl-jsl.github.io/poe2-daily/overlay.filter"
-DEFAULT_BASE = "NeverSink's filter 2 - 1-REGULAR (no white).filter"
+DEFAULT_BASE = "NeverSink's filter 2 - 3-STRICT.filter"  # 大推圖用：多隱藏弱稀有裝與雜物
 OUT_NAME = "Jin-Daily.filter"
 MARK = "# Jin 每日行情疊加規則結束"
 
