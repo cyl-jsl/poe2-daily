@@ -6,6 +6,7 @@
 import re
 
 UNCUT = re.compile(r"^(Uncut (?:Skill|Spirit|Support) Gem) \(Level (\d+)\)$")
+MIN_VOL_DIV = 10.0  # 沒有官方驗證時，poe.ninja 估計交易額至少要這麼多才採信
 SKIP_IDS = {"divine", "chaos", "exalted"}  # 基準通貨交給 NeverSink，不重複升級
 
 TIERS = [  # (名稱, 最低神聖石, 樣式)
@@ -30,6 +31,8 @@ def price(r):
         return None
     if r.get("off") and r.get("flag") in ("相符", "低估"):
         return min(r["div"], r["off"])  # 保守取低
+    if r.get("vol", 0) < MIN_VOL_DIV:
+        return None  # 成交太少，價格不可靠
     return r["div"]
 
 
