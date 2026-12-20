@@ -5,10 +5,11 @@ import json
 import os
 
 import regex_builder
+import site_extras
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("regex.html", "商人 regex"), ("valuer.html", "估價"),
+NAV = [("index.html", "今日行情"), ("index.html#upgrades", "我的升級"), ("index.html#mech", "最賺機制"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("index.html#streamers", "實況主"), ("regex.html", "商人 regex"), ("valuer.html", "估價"), ("feedback.html", "回饋"),
        ("system.html", "系統架構"), ("history.html", "歷史")]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -96,6 +97,8 @@ def index_html(ctx, cfg, updated):
                f"T0 {fs.get('T0 頂級', 0)}｜T1 {fs.get('T1 高價', 0)}｜T2 {fs.get('T2 值得撿', 0)}")
          + "</div></section>"]
 
+    b.append(site_extras.upgrades_html(ctx.get("upgrades"), xd))
+    b.append(site_extras.mech_html(ctx.get("mech"), ctx.get("tablets", []), xd))
     w = pick(ctx["watch"])
     if w:
         b.append("<section><h2>你的關注清單</h2><p class='note'>在 watchlist.json 增減。</p>" + table(w, xd) + "</section>")
@@ -122,6 +125,7 @@ def index_html(ctx, cfg, updated):
 
     b.append(uniques_html(ctx.get("uniques"), ctx["m"] if "m" in ctx else {}))
     b.append(builds_html(ctx.get("builds"), cfg.get("my_class", "Infiltrator")))
+    b.append(site_extras.streamers_html(ctx.get("streamers")))
 
     cats = sorted({r["cat"] for r in rows})
     opts = "".join(f"<option>{E(c)}</option>" for c in cats)
@@ -219,6 +223,7 @@ def publish(root, today, report_page, ctx, cfg):
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
         "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),
+        "feedback.html": page("回饋", site_extras.feedback_body(ctx.get("feedback")), "回饋", updated),
         "system.html": page("系統架構", site_system.body(ctx, cfg), "系統架構", updated),
     }
     for name, text in files.items():

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: read
 
 concurrency:
   group: daily-report
@@ -22,6 +23,7 @@ jobs:
       - name: 產生報告
         env:
           PYTHONIOENCODING: utf-8
+          GH_TOKEN: ${{ github.token }}
         run: python3 daily_report.py
 
       - name: 提交報告

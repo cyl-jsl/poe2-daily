@@ -1,0 +1,18 @@
+{
+  "_說明": "追蹤的實況主／攻略頻道（YouTube 公開 RSS，不需要登入或金鑰）。想加人就把頻道 ID（UC 開頭）加進來。",
+  "channels": [
+    {"name": "Fubgun", "id": "UCPC9EGNDaVOJJyavLfVQpZg", "region": "國外"},
+    {"name": "Mathil", "id": "UCAu-LeRITxk8uBHWnFASA4Q", "region": "國外"},
+    {"name": "Zizaran", "id": "UCAG3CiKOUkQysyKCXSFEBPA", "region": "國外"},
+    {"name": "Palsteron", "id": "UCXp5YOW329ysRDl_LK9P1_g", "region": "國外"},
+    {"name": "GhazzyTV", "id": "UCoZit1xdwD_46j8sZWRKhoA", "region": "國外"},
+    {"name": "Goratha", "id": "UCqAJ4uINwVtBXnKT_DzRwHw", "region": "國外"},
+    {"name": "Steelmage", "id": "UCXFfqrwNMRSwO9F2hMYWVXQ", "region": "國外"},
+    {"name": "Jungroan", "id": "UCT6RRo37G6e7GoeZv5pJFBQ", "region": "國外"},
+    {"name": "tachi_game", "id": "UC4_8Tjls1AYtAfkKHSYMwUw", "region": "中文"},
+    {"name": "治倫", "id": "UCgyF6PXNjQ_lw_EAc_IEwGg", "region": "中文"},
+    {"name": "低欸死", "id": "UC_Vie1WSoIuf9-qYfRJa4Qw", "region": "中文"},
+    {"name": "AJieLive", "id": "UCYKhjw4BT72a1DYDzbXeb_g", "region": "中文"},
+    {"name": "老E遊戲手記", "id": "UC-ln5vUignAflZbO-AlWrJA", "region": "中文"}
+  ]
+}

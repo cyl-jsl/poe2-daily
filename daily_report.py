@@ -14,7 +14,11 @@ import urllib.parse
 import urllib.request
 
 import builds
+import feedback
 import filter_overlay
+import mechanics
+import streamers
+import upgrades
 import site_builder
 import verify
 
@@ -174,6 +178,19 @@ def build(cfg):
     if n_carry:
         vstatus += f"；另有 {n_carry} 項沿用 {pd_} 的官方價"
 
+    upg = upgrades.run(ROOT, league, rates, rows)  # 共用官方交易 API 的額度，放在驗證之後
+    try:
+        fb = feedback.parse(feedback.fetch(), today)
+    except Exception as e:  # 回饋讀不到不影響報告
+        print("feedback:", e)
+        fb = []
+    pins = feedback.apply(rows, fb)
+    try:
+        st = streamers.run(ROOT, today)
+    except Exception as e:
+        print("streamers:", e)
+        st = None
+
     try:
         bstat = builds.with_change(ROOT, today, builds.fetch(league))
     except Exception as e:  # 構築統計抓不到不影響報告
@@ -249,6 +266,13 @@ def build(cfg):
             pick.append([label, f"{len(cat) - len(skip)} / {len(cat)}",
                          "、".join(r["tw"] for r in skip) or "（全部值得撿）",
                          "、".join(sus) or "-"])
+    S.insert(0, upgrades.section(upg, lambda d: fmt_price(d, ex_per_div)))
+    mech = mechanics.rank(rows)
+    if fb:
+        S.append(feedback.section(fb))
+    if st:
+        S.append(streamers.section(st))
+
     S.append((f"撿取門檻：低於 {thr:g} 崇高石的可以不撿",
               "清單以外的同類物品都值得撿。「價格可疑」是 poe.ninja 高估、官方實際便宜很多的，做過濾器時不要當成高價。",
               ["類別", "值得撿 / 總數", "可以不撿", "價格可疑"], pick))
@@ -261,25 +285,32 @@ def build(cfg):
            "today": today, "n_ok": n_ok, "vstatus": vstatus, "flagged": flagged,
            "watch": [r["id"] for r in watch_rows], "watch_missing": [w for w in cfg.get("watch", []) if w not in by_name],
            "top": [r["id"] for r in top], "up": [r["id"] for r in up_ok], "down": [r["id"] for r in down],
-           "minvol": minvol, "thr": thr, "builds": bstat}
+           "minvol": minvol, "thr": thr, "builds": bstat, "upgrades": upg, "upgrades_cfg": upgrades.load(ROOT),
+           "feedback": fb, "pins": sorted(pins), "streamers": st, "mech": mech}
     return today, head, S, ctx
 
 
 def add_filter(cfg, today, S, ctx):
     """產生 docs/overlay.filter，並在報告加一段摘要。"""
     t2_ex = float(cfg.get("filter_t2_ex", 20))
-    watch = set(cfg.get("filter_highlight", []))  # 想在地上特別標亮的物品（預設不用）
-    uniques = []
+    watch = set(cfg.get("filter_highlight", [])) | set(ctx.get("pins", []))  # 關注＋回饋「漏撿」的物品
+    uniques, tablets = [], []
     for t in filter_overlay.UNIQUE_TYPES:
         try:
-            uniques += fetch("stash/current/item/overview", {"league": ctx["league"], "type": t}).get("lines", [])
+            got = fetch("stash/current/item/overview", {"league": ctx["league"], "type": t}).get("lines", [])
+            uniques += got
+            tablets += got if t == "UniqueTablets" else []
         except Exception as e:  # 傳奇裝抓不到不影響其他規則
             print("uniques:", t, e)
         time.sleep(1.5)
     utext, usum = filter_overlay.build_unique_rules(uniques, set(ctx["m"]))
     ctx["uniques"] = usum
+    ctx["tablets"] = mechanics.tablets(tablets, ctx["m"])
+    S.insert(1, mechanics.section(ctx["mech"], ctx["tablets"], lambda d: fmt_price(d, ctx["ex_per_div"])))
+    bases = upgrades.load(ROOT).get("bases", {}).get("names", [])
     text, summary, tiers = filter_overlay.build_overlay(
-        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]), utext)
+        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]), utext,
+        filter_overlay.build_base_rules(bases))
     site = os.path.join(ROOT, "docs")
     os.makedirs(site, exist_ok=True)
     open(os.path.join(site, "overlay.filter"), "w", encoding="utf-8", newline="\n").write(text)

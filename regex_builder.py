@@ -53,6 +53,12 @@ def check_gear():
     return problems
 
 
+def check_one(rx, hit, miss):
+    """應命中的都命中、不應命中的都不中，且含引號不超過 LIMIT 字。"""
+    r = re.compile(rx)
+    return len(quoted(rx)) <= LIMIT and all(r.search(h) for h in hit) and not any(r.search(m) for m in miss)
+
+
 def pack_names(names, limit=LIMIT):
     """把物品名稱塞進數條 ≤ limit 字的 regex（含引號）。名稱有特殊字元的跳過。"""
     lines, cur, skipped = [], [], []
@@ -99,6 +105,10 @@ def page_body(ctx):
          "<p class='lead'>在商人、倉庫或背包按 Ctrl+F，貼上字串，符合的物品會亮起來。全部是繁中客戶端的字，"
          "每條含引號都在 50 字以內。</p></section>"]
     b.append("<section><h2>進商人先貼這條</h2>" + row(COMBO[1], COMBO[2], COMBO[3]) + "</section>")
+    mine = (ctx.get("upgrades_cfg") or {}).get("regex")
+    if mine and check_one(mine["pattern"], mine["hit"], mine["miss"]):
+        b.append("<section><h2>我的升級</h2><p class='note'>依你的構築需要的詞綴產生（upgrades.json），換裝或改構築時跟著更新。</p>"
+                 + row(mine["label"], mine["pattern"], "倉庫、商人、背包都能用；亮起來的再看價格頁「你的下一件升級」。") + "</section>")
     for group in ("商人買裝", "防禦補洞", "賣前檢查", "刷圖"):
         items = [g for g in GEAR if g[0] == group]
         b.append(f"<section><h2>{E(group)}</h2><div class='rxs'>"

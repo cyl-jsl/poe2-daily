@@ -1,0 +1,24 @@
+{
+  "_說明": "Jin 的下一件升級：每天用官方交易網站查最低開價。query 是官方 trade2 搜尋條件；regex 會加進商人 regex 頁「我的升級」。換裝或改構築後請 Claude 更新這份。",
+  "based_on": "2026-12-20 的配置：主手 Oblivion Bane（新月匕首，火焰點傷，約 220 元素 DPS）、手套 Rune Palm（紋刻護腕）",
+  "items": [
+    {"name": "匕首：元素 DPS ≥ 260", "slot": "主手", "why": "比現在的匕首高約兩成元素 DPS",
+     "query": {"filters": {"type_filters": {"filters": {"category": {"option": "weapon.dagger"}, "rarity": {"option": "nonunique"}}},
+                           "equipment_filters": {"filters": {"edps": {"min": 260}}}}}},
+    {"name": "匕首：元素 DPS ≥ 260＋近戰技能 +3", "slot": "主手", "why": "DPS 提升加上技能等級 +3（現在 +2）",
+     "query": {"filters": {"type_filters": {"filters": {"category": {"option": "weapon.dagger"}, "rarity": {"option": "nonunique"}}},
+                           "equipment_filters": {"filters": {"edps": {"min": 260}}}},
+               "stats": [{"type": "and", "filters": [{"id": "explicit.stat_9187492", "value": {"min": 3}}]}]}},
+    {"name": "手套：元素抗性合計 ≥ 60＋攻擊附加閃電", "slot": "手套", "why": "你要求的優先順序：抗性 → 屬性傷害",
+     "query": {"filters": {"type_filters": {"filters": {"category": {"option": "armour.gloves"}, "rarity": {"option": "nonunique"}}}},
+               "stats": [{"type": "and", "filters": [{"id": "pseudo.pseudo_total_elemental_resistance", "value": {"min": 60}},
+                                                     {"id": "explicit.stat_1754445556"}]}]}},
+    {"name": "飛沙入眼塗油材料：液態絕望 ×3", "slot": "護身符塗油", "why": "尚未購買", "ninja": "Liquid Despair", "count": 3}
+  ],
+  "regex": {"label": "我的升級：近戰技能 +3 以上、攻擊附加閃電、攻擊元素傷害 ≥ 80%",
+            "pattern": "近戰技能的等級\\+[3-5]|攻擊附加.*閃電|([89]\\d|1\\d\\d)%攻擊元素",
+            "hit": ["全部近戰技能的等級+3", "攻擊附加3至61閃電傷害", "增加92%攻擊元素傷害"],
+            "miss": ["全部近戰技能的等級+2", "增加61%物理傷害", "增加35%攻擊元素傷害"]},
+  "bases": {"_說明": "你的構築用得到的基底：稀有、物品等級 ≥ 75、NeverSink 本來要藏的時候，改成小聲提示（有空間才撿）。",
+            "names": ["Crescent Dagger", "Cursed Blade", "Engraved Bracers", "Embroidered Boots", "Ancient Visor", "Hardleather Coat"]}
+}

@@ -70,23 +70,28 @@ def _req(url, body=None):
             raise
 
 
-def search_ask(league, name, rates):
-    """物品搜尋（不在兌換所的東西，例如傳承輔助寶石）：按價格排序取最低 10 筆，回傳 (最低 5 筆中位數, 掛單總數)。"""
+def search_query(league, query, rates, n=10):
+    """任意物品搜尋：按價格排序取最低 n 筆，回傳 (最低價, 最低 5 筆中位數, 掛單總數)，價格單位神聖石。"""
     to_div = {"divine": 1.0, "exalted": 1 / rates["exalted"], "chaos": 1 / rates["chaos"]}
-    q = {"query": {"status": {"option": "online"}, "type": name,
-                   "filters": {"trade_filters": {"filters": {"sale_type": {"option": "priced"}}}}},
-         "sort": {"price": "asc"}}
+    q = {"query": dict(query, status={"option": "online"}), "sort": {"price": "asc"}}
+    q["query"].setdefault("filters", {}).setdefault("trade_filters", {"filters": {"sale_type": {"option": "priced"}}})
     lg = urllib.parse.quote(league)
     d = _req(SEARCH.format(league=lg), q)
-    ids = (d.get("result") or [])[:10]
+    ids = (d.get("result") or [])[:n]
     if not ids:
-        return None, 0
+        return None, None, 0
     f = _req(FETCH.format(ids=",".join(ids), qid=d["id"]))
     prices = sorted(p["amount"] * to_div[p["currency"]] for x in f.get("result") or []
                     for p in [(x.get("listing") or {}).get("price") or {}] if p.get("currency") in to_div)
     if not prices:
-        return None, d.get("total", 0)
-    return statistics.median(prices[:5]), d.get("total", len(prices))
+        return None, None, d.get("total", 0)
+    return prices[0], statistics.median(prices[:5]), d.get("total", len(prices))
+
+
+def search_ask(league, name, rates):
+    """物品搜尋（不在兌換所的東西，例如傳承輔助寶石）：回傳 (最低 5 筆中位數, 掛單總數)。"""
+    _, med, total = search_query(league, {"type": name}, rates)
+    return med, total
 
 
 def judge(r, ask, n):

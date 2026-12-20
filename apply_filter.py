@@ -29,6 +29,26 @@ NO_WHITE = (
 )
 
 
+RARE_HIDE = "# [[1700]] Hide Layer 2 - Rare Gear"
+
+
+def place_bases(overlay, base):
+    """「你的構築基底」小聲規則：從疊加規則拿出來，插在 NeverSink 隱藏稀有裝那段之前，
+    這樣 NeverSink 本來就會標亮的好基底照它的樣式，只有本來要藏的才用小聲提示。"""
+    a, b = overlay.find("# Jin-Bases-Start"), overlay.find("# Jin-Bases-End")
+    if a < 0 or b < 0:
+        return overlay, base
+    block = overlay[a:b + len("# Jin-Bases-End")]
+    overlay = overlay[:a] + overlay[b + len("# Jin-Bases-End"):]
+    k = base.find("=\n" + RARE_HIDE)
+    if k < 0:
+        return overlay, base
+    k = base.rfind("#=====", 0, k)
+    rules, _ = keep_known(block, base)
+    rules = "\n".join(l for l in rules.split("\n") if not l.startswith("# Jin-Bases"))
+    return overlay, base[:k] + ascii_comments(rules).strip() + "\n\n" + base[k:]
+
+
 def hide_white(base):
     """在基底過濾器裡插入「隱藏白裝與沒插槽藍裝」（Jin 一開始就要的設定）。"""
     if "hide white gear" in base:
@@ -191,6 +211,7 @@ def main():
         sys.exit("下載的疊加規則不完整，這次不更新（保留舊的 Jin-Daily.filter）。")
     base = open(base_path, encoding="utf-8").read().replace("\r\n", "\n")
     base = hide_white(base)
+    overlay, base = place_bases(overlay, base)
     overlay, dropped = keep_known(overlay, base)
     overlay, same = drop_downgrades(overlay, base)
     header = (f"# Jin-Daily: daily price overlay + {base_name}\n"
