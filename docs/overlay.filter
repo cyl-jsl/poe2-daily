@@ -1,0 +1,148 @@
+#====================================================================================================
+# Jin 每日行情疊加規則｜2026-12-20｜Conquerors of Wraeclast
+# 由 poe2-daily 自動產生：https://cyl-jsl.github.io/poe2-daily/
+# 這段放在 NeverSink 過濾器最上方，只把今天值錢的物品升級，不隱藏任何東西。
+#====================================================================================================
+
+Show # T0 頂級
+	BaseType == "Aldur's Legacy" "Atalui's Bloodletting" "Atziri's Communion" "Azmeri Reliquary Key" "Dialla's Desire" "Guatelitzi's Thesis" "Her Declaration" "Hinekora's Lock" "Jiquani's Thesis" "Khatal's Rejuvenation" "Mirror of Kalandra" "Rakiata's Flow" "Raven-Touched Shard" "Rigwald's Ferocity" "Seraph's Heart" "Silas' Hunger" "Tangmazu's Reliquary Key" "Uhtred's Exodus" "Uul-Netol's Embrace" "Vorana's Siege" "Xoph's Pyre" "Zarokh's Reliquary Key: Against the Darkness"
+	SetFontSize 45
+	SetTextColor 255 0 0 255
+	SetBorderColor 255 0 0 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # T1 高價
+	BaseType == "Amanamu's Gaze" "Ancient Crisis Fragment" "Ancient Jawbone" "Astrid's Creativity" "Breachlord Sac" "Breachlord's Amalgam" "Breachlord's Rift" "Carved Majesty" "Concentrated Liquid Isolation" "Concentrated Liquid Suffering" "Emergent Possibility" "Emergent Vigour" "Esh's Radiance" "Greater Rune of Alacrity" "Jiquani's Soul Core of Malediction" "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Severing" "Kulemak's Invitation" "Medved's Felling" "Omen of Abyssal Echoes" "Omen of Chance" "Omen of Chaotic Effectiveness" "Omen of Chaotic Monsters" "Omen of Chaotic Quantity" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Light" "Omen of Secret Compartments" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Omen of the Hunt" "Opiloti's Soul Core of Assault" "Origin Core" "Perfect Flux" "Raven's Reflection" "Sevira's Devotion" "Sevira's Second Signet" "Simulacrum" "Tecrod's Gaze" "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Tul's Stillness" "Tzamoto's Soul Core of Ferocity" "Uhtred's Augury" "Uhtred's Omen" "Ulaman's Gaze" "Vaal Catalysing Infuser" "Weathered Crisis Fragment" "Xesht's Reliquary Key" "Zerphi's Infamy"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 0 255 255
+	SetBackgroundColor 140 0 140 255
+	PlayAlertSound 1 300
+	PlayEffect Purple
+	MinimapIcon 0 Purple Star
+
+Show # T1 高價（Uncut Skill Gem 等級 20）
+	GemLevel == 20
+	BaseType == "Uncut Skill Gem"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 0 255 255
+	SetBackgroundColor 140 0 140 255
+	PlayAlertSound 1 300
+	PlayEffect Purple
+	MinimapIcon 0 Purple Star
+
+Show # T1 高價（Uncut Spirit Gem 等級 20）
+	GemLevel == 20
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 0 255 255
+	SetBackgroundColor 140 0 140 255
+	PlayAlertSound 1 300
+	PlayEffect Purple
+	MinimapIcon 0 Purple Star
+
+Show # T2 值得撿
+	BaseType == "Altered Collarbone" "Amanamu's Tithe" "An Audience with the King" "Ancient Collarbone" "Ancient Concentrated Liquid Fear" "Ancient Concentrated Liquid Isolation" "Ancient Concentrated Liquid Suffering" "Ancient Infuser" "Ancient Potent Liquid Contempt" "Ancient Rib" "Arbiter's Ignition" "Arbiter's Reach" "Architect's Orb" "Atmohua's Soul Core of Retreat" "Atziri's Allure" "Atziri's Soul Core of Alacrity" "Atziri's Soul Core of Devotion" "Atziri's Soul Core of Inoculation" "Atziri's Soul Core of Vitality" "Blazing Flux" "Breachstone" "Cadigan's Epiphany" "Carved Cunning" "Carved Mischief" "Carved Tenacity" "Celestial Alloy" "Chilling Flux" "Citaqualotl's Thesis" "Concentrated Liquid Fear" "Core Destabiliser" "Countess Seske's Rune of Archery" "Cowardly Fate" "Crackling Flux" "Cryptic Key" "Crystallised Corruption" "Deadly Fate" "Doedre's Undoing" "Dominus' Grasp" "Emergent Instinct" "Emergent Protection" "Esh's Prowess" "Essence of Abrasion" "Essence of Horror" "Essence of Hysteria" "Essence of Opulence" "Essence of the Breach" "Expedition Logbook" "Faded Crisis Fragment" "Farrul's Rune of the Chase" "Fracturing Orb" "Garukhan's Resolve" "Greater Chaos Orb" "Greater Essence of Opulence" "Greater Rune of Leadership" "Greater Rune of Nobility" "Greater Rune of Tithing" "Greatwolf's Bane" "Guatelitzi's Soul Core of Endurance" "Hawk Idol" "Head of the King" "Hedgewitch Assandra's Rune of Wisdom" "Hyrri's Draw" "Idol of Eeshta" "Idol of Egrin" "Idol of Maxarius" "Idol of Ralakesh" "Idol of Sirrius" "Idol of Thruldana" "Ixchel's Torment" "Jiquani's Soul Core of Abundance" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Squalls" "Kamasa's Orb of Sacrifice" "Kaom's Madness" "Katla's Gloom" "Kolr's Hunt" "Kopec's Orb of Sacrifice" "Kurgal's Gaze" "Liquid Despair" "Liquid Disgust" "Liquid Verisium" "Lundara's Gale" "Masterwork Rune" "Medved's Saga" "Medved's Tending" "Meginord's Pride" "Mórrigan's Insight" "Olroth's Hubris" "Olroth's Reliquary Key" "Olroth's Saga" "Omen of Amelioration" "Omen of Catalysing Exaltation" "Omen of Dextral Crystallisation" "Omen of Dextral Necromancy" "Omen of Putrefaction" "Omen of Reinforcements" "Omen of Sanctification" "Omen of Sinistral Crystallisation" "Omen of Sinistral Necromancy" "Omen of the Blessed" "Orb of Annulment" "Orb of Extraction" "Origin Cradle" "Origin Spark" "Ox Idol" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Chaos Orb" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Essence of Battle" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Orb of Augmentation" "Perfect Orb of Transmutation" "Perfect Rebirth Rune" "Perfect Regal Orb" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Potent Liquid Contempt" "Potent Liquid Ferocity" "Potent Liquid Melancholy" "Preserved Collarbone" "Preserved Cranium" "Quipolatl's Soul Core of Flow" "Quipolatl's Thesis" "Rabbit Idol" "Reaver Catalyst" "Refined Chayula's Catalyst" "Refined Esh's Catalyst" "Refined Necrotic Catalyst" "Refined Reaver Catalyst" "Refined Tul's Catalyst" "Refined Xoph's Catalyst" "Ritualistic Reliquary Key" "Rune of Foundations" "Rune of Reach" "Rune of Renown" "Serle's Triumph" "Sevira's First Signet" "Sevira's Malice" "Sevira's Third Signet" "Sibilant Catalyst" "Sione's Temper" "Soul Core of Azcapa" "Soul Core of Citaqualotl" "Soul Core of Jiquani" "Soul Core of Puhuarte" "Soul Core of Quipolatl" "Soul Core of Tacati" "Sovereign Alloy" "Styrn's Ferocity" "Tangmazu's Thurible" "Tecrod's Revenge" "Thaumaturgic Flux (Level 20)" "The Runefather's Alloy" "Thrud's Might" "Transcendent Alloy" "Trickster's Shard" "Uhtred's Constellation" "Uhtred's Rite" "Uhtred's Saga" "Uhtred's Sidereus" "Uruk's Smelting" "Vaal Armourer's Infuser" "Vaal Blacksmith's Infuser" "Vaal Cultivation Orb" "Victorious Fate" "Void Flux" "Vorana's Carnage" "Vorana's Saga" "Xibaqua's Rending" "Xopec's Soul Core of Power" "Xoph's Catalyst" "Zarokh's Refrain"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Skill Gem 等級 19）
+	GemLevel == 19
+	BaseType == "Uncut Skill Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 4）
+	GemLevel == 4
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 8）
+	GemLevel == 8
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 9）
+	GemLevel == 9
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 14）
+	GemLevel == 14
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 15）
+	GemLevel == 15
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 16）
+	GemLevel == 16
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+Show # T2 值得撿（Uncut Spirit Gem 等級 19）
+	GemLevel == 19
+	BaseType == "Uncut Spirit Gem"
+	SetFontSize 42
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 240 200 60 255
+	PlayAlertSound 2 250
+	PlayEffect Yellow
+	MinimapIcon 1 Yellow Circle
+
+# Jin 每日行情疊加規則結束
+#====================================================================================================

@@ -13,6 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 
+import filter_overlay
 import verify
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -235,7 +236,29 @@ def build(cfg):
     head = (f"賽季 {league}｜{today}｜1 神聖石 = {ex_per_div:.0f} 崇高石"
             f" = {rates.get('chaos', 0):.1f} 混沌石｜共 {len(rows)} 項｜"
             f"官方掛單驗證 {n_ok} 項（{vstatus}），其中 {flagged} 項對不上")
-    return today, head, S
+    ctx = {"rows": rows, "league": league, "ex_per_div": ex_per_div, "m": m}
+    return today, head, S, ctx
+
+
+def add_filter(cfg, today, S, ctx):
+    """產生 docs/overlay.filter，並在報告加一段摘要。"""
+    t2_ex = float(cfg.get("filter_t2_ex", 20))
+    watch = set(cfg.get("filter_highlight", []))  # 想在地上特別標亮的物品（預設不用）
+    text, summary, tiers = filter_overlay.build_overlay(
+        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]))
+    site = os.path.join(ROOT, "docs")
+    os.makedirs(site, exist_ok=True)
+    open(os.path.join(site, "overlay.filter"), "w", encoding="utf-8", newline="\n").write(text)
+    tw = {r["en"]: r["tw"] for r in ctx["rows"]}
+    rows = [[k, str(v)] for k, v in summary.items()]
+    for name in ("T0 頂級", "T1 高價"):
+        if tiers.get(name):
+            rows.append([f"{name} 物品", "、".join(tw.get(n, n) for n in tiers[name][:40])])
+    S.append(("今天的過濾器疊加規則",
+              f"T0 ≥ 20 神聖石、T1 ≥ 2 神聖石、T2 ≥ {t2_ex:g} 崇高石；被標「高估」的不升級。"
+              "檔案：https://cyl-jsl.github.io/poe2-daily/overlay.filter",
+              ["分級", "數量 / 物品"], rows))
+
 
 def pct(v):
     return "-" if v is None else f"{v:+.0f}%"
@@ -285,7 +308,8 @@ def main():
     if "--export-tw" in sys.argv:
         return export_tw()
     cfg = json.load(open(os.path.join(ROOT, "watchlist.json"), encoding="utf-8"))
-    today, head, S = build(cfg)
+    today, head, S, ctx = build(cfg)
+    add_filter(cfg, today, S, ctx)
     rep = os.path.join(ROOT, "reports")
     os.makedirs(rep, exist_ok=True)
     md = to_md(head, S)
