@@ -12,6 +12,32 @@ OVERLAY_URL = "https://cyl-jsl.github.io/poe2-daily/overlay.filter"
 DEFAULT_BASE = "NeverSink's filter 2 - 3-STRICT.filter"  # 大推圖用：多隱藏弱稀有裝與雜物
 OUT_NAME = "Jin-Daily.filter"
 MARK = "# Jin 每日行情疊加規則結束"
+ANCHOR = "# [[0400]] IDENTIFIED MODS: RECOMBINATOR MODS"  # 放在珍稀基底／機會石區段之後，那些特殊白底照樣顯示
+NO_WHITE = (
+    "# Jin custom: hide all Normal (white) gear + Magic gear with 0 sockets (flasks/charms not hidden)\n\n"
+    "Hide # custom: hide magic gear without sockets\n"
+    "\tRarity Magic\n"
+    "\tSockets 0\n"
+    '\tClass == "Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"\n'
+    "\tDisableDropSound True\n"
+    "\n"
+    "Hide # custom: hide white gear\n"
+    "\tRarity Normal\n"
+    '\tClass == "Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"\n'
+    "\tDisableDropSound True\n"
+    "\n"
+)
+
+
+def hide_white(base):
+    """在基底過濾器裡插入「隱藏白裝與沒插槽藍裝」（Jin 一開始就要的設定）。"""
+    if "hide white gear" in base:
+        return base
+    k = base.find("=\n" + ANCHOR)  # 段落標題（前一行是 #=====），不是檔頭目錄
+    if k < 0:
+        sys.exit("基底過濾器找不到插入位置，這次不更新。")
+    k = base.rfind("#=====", 0, k)
+    return base[:k] + NO_WHITE + base[k:]
 
 
 def filter_dir():
@@ -164,6 +190,7 @@ def main():
     if MARK not in overlay or "Show #" not in overlay:
         sys.exit("下載的疊加規則不完整，這次不更新（保留舊的 Jin-Daily.filter）。")
     base = open(base_path, encoding="utf-8").read().replace("\r\n", "\n")
+    base = hide_white(base)
     overlay, dropped = keep_known(overlay, base)
     overlay, same = drop_downgrades(overlay, base)
     header = (f"# Jin-Daily: daily price overlay + {base_name}\n"
