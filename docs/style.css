@@ -83,3 +83,6 @@ textarea:focus{outline:1px solid var(--gold)}
 .u-row{display:grid;grid-template-columns:260px 1fr 130px;gap:12px;padding:6px 0;border-top:1px solid #22252f;font-size:14px}
 .u-names{color:#c9c4b8}.u-v{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:800px){.u-row{grid-template-columns:1fr}.u-v{text-align:left}}
+
+tr.me td{background:rgba(70,200,220,.08)}tr.me td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+section h3{font-weight:500;font-size:15px;margin:14px 0 6px;color:var(--muted,#9a9a9a)}
