@@ -1,22 +1,118 @@
 {
   "_說明": "Jin 的下一件升級：每天用官方交易網站查最低開價。query 是官方 trade2 搜尋條件；regex 會加進商人 regex 頁「我的升級」。換裝或改構築後請 Claude 更新這份。",
-  "based_on": "2026-12-21 的配置（Lv88）：火焰抗性 62%（缺 13%）；手套 Dusk Fist 沒有元素抗性；主手 Oblivion Bane 只有火焰點傷",
+  "based_on": "2026-12-21 的配置（Lv88，遊戲內抗性已滿）：手套 Dusk Fist（點傷為火、冰，沒有閃電）、主手 Oblivion Bane 只有火焰點傷",
   "items": [
-    {"name": "手套：火焰抗性 ≥ 25＋生命 ≥ 80＋攻擊附加閃電", "slot": "手套", "why": "補火抗缺口（現在手套只有混沌抗性，混沌已溢出 25%）",
-     "query": {"filters": {"type_filters": {"filters": {"category": {"option": "armour.gloves"}, "rarity": {"option": "nonunique"}}}},
-               "stats": [{"type": "and", "filters": [{"id": "explicit.stat_3372524247", "value": {"min": 25}},
-                                                     {"id": "explicit.stat_3299347043", "value": {"min": 80}},
-                                                     {"id": "explicit.stat_1754445556"}]}]}},
-    {"name": "主手匕首：元素 DPS ≥ 280＋幽影上限 +1", "slot": "主手", "why": "保留幽影上限，元素點傷比現在的火焰點傷主手高",
-     "query": {"filters": {"type_filters": {"filters": {"category": {"option": "weapon.dagger"}, "rarity": {"option": "nonunique"}}},
-                           "equipment_filters": {"filters": {"edps": {"min": 280}}}},
-               "stats": [{"type": "and", "filters": [{"id": "explicit.stat_4085211790", "value": {"min": 1}}]}]}},
-    {"name": "飛沙入眼塗油材料：液態絕望 ×3", "slot": "護身符塗油", "why": "還沒買的話", "ninja": "Liquid Despair", "count": 3}
+    {
+      "name": "手套：生命 ≥ 80＋攻擊附加閃電＋偏斜（閃避的 15% 以上）",
+      "slot": "手套",
+      "why": "抗性已滿；換成閃電點傷並保留生命與偏斜",
+      "query": {
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.gloves"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 80
+                }
+              },
+              {
+                "id": "explicit.stat_1754445556"
+              },
+              {
+                "id": "explicit.stat_3033371881",
+                "value": {
+                  "min": 15
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "主手匕首：元素 DPS ≥ 280＋幽影上限 +1",
+      "slot": "主手",
+      "why": "保留幽影上限，元素點傷比現在的火焰點傷主手高",
+      "query": {
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "weapon.dagger"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "equipment_filters": {
+            "filters": {
+              "edps": {
+                "min": 280
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_4085211790",
+                "value": {
+                  "min": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "飛沙入眼塗油材料：液態絕望 ×3",
+      "slot": "護身符塗油",
+      "why": "還沒買的話",
+      "ninja": "Liquid Despair",
+      "count": 3
+    }
   ],
-  "regex": {"label": "我的升級：火焰抗性 ≥ 25%、近戰技能 +3 以上、攻擊附加閃電",
-            "pattern": "\\+(2[5-9]|[34]\\d)%火焰抗性|近戰技能的等級\\+[3-5]|攻擊附加.*閃電",
-            "hit": ["+37%火焰抗性", "全部近戰技能的等級+3", "攻擊附加3至61閃電傷害"],
-            "miss": ["+16%火焰抗性", "全部近戰技能的等級+2", "+26%混沌抗性"]},
-  "bases": {"_說明": "你的構築用得到的基底：稀有、物品等級 ≥ 75、NeverSink 本來要藏的時候，改成小聲提示（有空間才撿）。",
-            "names": ["Crescent Dagger", "Ritual Dagger", "Polished Bracers", "Embroidered Boots", "Hardleather Coat", "Ruby Ring"]}
+  "regex": {
+    "label": "我的升級：近戰技能 +3 以上、攻擊附加閃電、攻擊元素傷害 ≥ 80%",
+    "pattern": "近戰技能的等級\\+[3-5]|攻擊附加.*閃電|([89]\\d|1\\d\\d)%攻擊元素",
+    "hit": [
+      "全部近戰技能的等級+3",
+      "攻擊附加3至61閃電傷害",
+      "增加92%攻擊元素傷害"
+    ],
+    "miss": [
+      "全部近戰技能的等級+2",
+      "增加61%物理傷害",
+      "增加35%攻擊元素傷害"
+    ]
+  },
+  "bases": {
+    "_說明": "你的構築用得到的基底：稀有、物品等級 ≥ 75、NeverSink 本來要藏的時候，改成小聲提示（有空間才撿）。",
+    "names": [
+      "Crescent Dagger",
+      "Ritual Dagger",
+      "Polished Bracers",
+      "Embroidered Boots",
+      "Hardleather Coat",
+      "Ruby Ring"
+    ]
+  }
 }
