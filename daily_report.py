@@ -160,12 +160,19 @@ def build(cfg):
 
     # 官方掛單交叉驗證：關注清單 → 最值錢 → 漲最多
     order = [r["id"] for r in watch_rows + top + up]
-    n_ok, vstatus = verify.verify(league, rows, rates, order, int(cfg.get("max_verify_calls", 40)))
-    n_gem, gstatus = (verify.verify_by_search(league, rows, rates, int(cfg.get("max_gem_checks", 12)))
-                      if not vstatus.startswith("中斷") else (0, "略過"))
-    n_ok += n_gem
-    if gstatus != "ok":
-        vstatus += f"；寶石搜尋{gstatus}"
+    # 官方交易 API 似乎有沒公開的總限流（約 30 次就鎖 10 分鐘），所以隔天輪流：
+    # 單數日驗證兌換所物品，雙數日驗證傳承輔助寶石；沒驗證的那類沿用前一份快照的官方價。
+    gem_day = dt.date.fromisoformat(today).toordinal() % 2 == 0
+    if gem_day:
+        n_ok, vstatus = verify.verify_by_search(league, rows, rates, int(cfg.get("max_gem_checks", 12)))
+        vstatus = f"今天驗證傳承輔助寶石，{vstatus}"
+    else:
+        n_ok, vstatus = verify.verify(league, rows, rates, order, int(cfg.get("max_verify_calls", 30)))
+        vstatus = f"今天驗證兌換所物品，{vstatus}"
+    pd_, pv = load_prev(today)
+    n_carry = verify.carry(rows, pv, pd_)
+    if n_carry:
+        vstatus += f"；另有 {n_carry} 項沿用 {pd_} 的官方價"
 
     try:
         bstat = builds.with_change(ROOT, today, builds.fetch(league))
@@ -191,6 +198,7 @@ def build(cfg):
         if r["off"] is None:
             return "無掛單"
         few = "（掛單少，僅供參考）" if r["flag"] == "掛單少" else ""
+        few += f"（{r['stale']}）" if r.get("stale") else ""
         mark = f" ⚠{r['flag']}" if r["flag"] in ("高估", "低估") else ""
         return f"{fmt_price(r['off'], ex_per_div)}{mark}{few}"
 

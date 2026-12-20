@@ -14,11 +14,12 @@ UA = "poe2-daily-report/0.2"
 URL = "https://www.pathofexile.com/api/trade2/exchange/poe2/{league}"
 SEARCH = "https://www.pathofexile.com/api/trade2/search/poe2/{league}"
 FETCH = "https://www.pathofexile.com/api/trade2/fetch/{ids}?query={qid}"
-SEARCH_GAP = 11.0  # 物品搜尋跟兌換所查詢共用同一組限流（300 秒 30 次），間隔要一樣
-FETCH_GAP = 1.5
-GAP = 11.0
+GAP = 11.0  # 所有交易 API（兌換所、物品搜尋、取掛單）合計的最小間隔：
+# 實測三種端點似乎共用一個沒公開的總限流（約 300 秒 30 次，超過鎖 600 秒），所以統一排隊。
+_last = [0.0]
 
 
+LOG = []  # 每次查詢後的限流狀態（除錯用）
 _ready = {}  # 限流政策 → 可以再送的時間
 
 
@@ -46,14 +47,16 @@ def _req(url, body=None):
                                  headers={"User-Agent": UA, "Content-Type": "application/json"})
     pol = "fetch" if "/fetch/" in url else "search" if "/search/" in url else "exchange"  # 三組各自限流
     for attempt in range(2):
-        delay = _ready.get(pol, 0) - time.time()
+        delay = max(_ready.get(pol, 0), _last[0] + GAP) - time.time()
         if delay > 0:
             if delay > 400:
                 raise RuntimeError(f"官方限流要等 {delay:.0f} 秒")
             time.sleep(delay)
+        _last[0] = time.time()
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 _pace(r.headers, pol)
+                LOG.append(f"{pol} {r.headers.get('X-Rate-Limit-Ip-State', '')}")
                 return json.load(r)
         except urllib.error.HTTPError as e:
             _pace(e.headers, pol)
@@ -62,7 +65,8 @@ def _req(url, body=None):
                 time.sleep(wait + 2)
                 continue
             if e.code == 429:
-                raise RuntimeError(f"官方限流 429，要等 {wait} 秒") from e
+                st = e.headers.get("X-Rate-Limit-Ip-State", "")
+                raise RuntimeError(f"官方限流 429，要等 {wait} 秒（{st}）") from e
             raise
 
 
@@ -74,12 +78,10 @@ def search_ask(league, name, rates):
          "sort": {"price": "asc"}}
     lg = urllib.parse.quote(league)
     d = _req(SEARCH.format(league=lg), q)
-    time.sleep(SEARCH_GAP)
     ids = (d.get("result") or [])[:10]
     if not ids:
         return None, 0
     f = _req(FETCH.format(ids=",".join(ids), qid=d["id"]))
-    time.sleep(FETCH_GAP)
     prices = sorted(p["amount"] * to_div[p["currency"]] for x in f.get("result") or []
                     for p in [(x.get("listing") or {}).get("price") or {}] if p.get("currency") in to_div)
     if not prices:
@@ -144,7 +146,6 @@ def official_ask(league, item_id, rates, ninja_div, budget):
             raise
         finally:
             calls += 1
-            time.sleep(GAP)
         for res in (data.get("result") or {}).values():
             for off in (res.get("listing") or {}).get("offers", []):
                 ex, it = off.get("exchange", {}), off.get("item", {})
@@ -182,3 +183,18 @@ def verify(league, rows, rates, ids, max_calls):
         judge(r, ask, n)
         done += 1
     return done, status
+
+
+def carry(rows, prev, prev_date):
+    """今天沒驗證到的物品，沿用前一份快照的官方價，用今天的 poe.ninja 價重新判定。"""
+    n = 0
+    for r in rows:
+        if "flag" in r or r["id"] in CORE:
+            continue
+        p = prev.get((r["type"], r["id"])) if prev else None
+        if not p or "off_n" not in p:
+            continue
+        judge(r, p.get("off"), p.get("off_n", 0))
+        r["stale"] = p.get("stale") or prev_date
+        n += 1
+    return n

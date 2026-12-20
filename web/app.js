@@ -24,7 +24,7 @@
       return (typeof x === 'string' ? x.localeCompare(y, 'zh-Hant') : x - y) * dir; });
     cnt.textContent = `${list.length} / ${rows.length} 項`;
     tb.innerHTML = list.slice(0, 400).map(r => `<tr><td><b>${esc(r.tw)}</b><br><small class="muted">${esc(r.en)}</small></td>
-      <td><span class="cat">${esc(r.cat)}</span></td><td class="c-ninja">${price(r.div)}</td><td>${badge(r)}</td>
+      <td><span class="cat">${esc(r.cat)}</span></td><td class="c-ninja">${price(r.div)}</td><td>${badge(r)}${r.stale ? ` <small class="muted">${r.stale.slice(5)}</small>` : ''}</td>
       <td class="c-chg">${chg(r.chg7)}</td><td class="c-ninja">${r.vol ? price(r.vol) : '-'}</td></tr>`).join('');
   };
   document.querySelectorAll('#all th[data-k]').forEach(th => th.onclick = () => {

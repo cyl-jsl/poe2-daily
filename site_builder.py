@@ -30,6 +30,11 @@ def chg(v):
 
 
 def badge(r, ex_per_div):
+    b = _badge(r, ex_per_div)
+    return b + (f" <small class='muted'>{E(r['stale'][5:])}</small>" if r.get("stale") else "")
+
+
+def _badge(r, ex_per_div):
     f = r.get("flag")
     if r["id"] in ("divine", "exalted", "chaos"):
         return '<span class="badge base">基準通貨</span>'
@@ -175,7 +180,7 @@ def history_html(site, updated):
 
 
 def data_json(ctx):
-    keep = ("id", "tw", "en", "cat", "div", "chg7", "vol", "flag", "off", "off_n")
+    keep = ("id", "tw", "en", "cat", "div", "chg7", "vol", "flag", "off", "off_n", "stale")
     return json.dumps([{k: r.get(k) for k in keep} for r in ctx["rows"]], ensure_ascii=False, separators=(",", ":"))
 
 
