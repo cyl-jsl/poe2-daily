@@ -160,8 +160,9 @@ def build(cfg):
 
     # 官方掛單交叉驗證：關注清單 → 最值錢 → 漲最多
     order = [r["id"] for r in watch_rows + top + up]
-    n_gem, gstatus = verify.verify_by_search(league, rows, rates, int(cfg.get("max_gem_checks", 12)))
     n_ok, vstatus = verify.verify(league, rows, rates, order, int(cfg.get("max_verify_calls", 40)))
+    n_gem, gstatus = (verify.verify_by_search(league, rows, rates, int(cfg.get("max_gem_checks", 12)))
+                      if not vstatus.startswith("中斷") else (0, "略過"))
     n_ok += n_gem
     if gstatus != "ok":
         vstatus += f"；寶石搜尋{gstatus}"

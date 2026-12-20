@@ -14,7 +14,8 @@ UA = "poe2-daily-report/0.2"
 URL = "https://www.pathofexile.com/api/trade2/exchange/poe2/{league}"
 SEARCH = "https://www.pathofexile.com/api/trade2/search/poe2/{league}"
 FETCH = "https://www.pathofexile.com/api/trade2/fetch/{ids}?query={qid}"
-SEARCH_GAP = 5.0  # 物品搜尋：每 IP 60 秒 15 次
+SEARCH_GAP = 11.0  # 物品搜尋跟兌換所查詢共用同一組限流（300 秒 30 次），間隔要一樣
+FETCH_GAP = 1.5
 GAP = 11.0
 
 
@@ -46,7 +47,7 @@ def search_ask(league, name, rates):
     if not ids:
         return None, 0
     f = _req(FETCH.format(ids=",".join(ids), qid=d["id"]))
-    time.sleep(SEARCH_GAP)
+    time.sleep(FETCH_GAP)
     prices = sorted(p["amount"] * to_div[p["currency"]] for x in f.get("result") or []
                     for p in [(x.get("listing") or {}).get("price") or {}] if p.get("currency") in to_div)
     if not prices:
