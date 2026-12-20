@@ -68,3 +68,14 @@ section{scroll-margin-top:72px}
 .rx .note{margin:6px 0 0}
 .cp{background:#241f14;color:var(--gold2);border:1px solid #4a3c1e;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;white-space:nowrap}
 .cp:hover{background:#3a3120}
+textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px/1.6 ui-monospace,Consolas,"Microsoft JhengHei",monospace;resize:vertical}
+textarea:focus{outline:1px solid var(--gold)}
+#sum{margin:16px 0}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.bar-row{display:grid;grid-template-columns:230px 1fr 190px;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid #20232c}
+.bar-row:last-child{border-bottom:0}.bar-row.me .bar-l b{color:var(--gold2)}
+.bar-t{height:10px;background:#20232d;border-radius:99px;overflow:hidden}
+.bar-f{height:100%;background:linear-gradient(90deg,#8a6420,var(--gold2));border-radius:99px}
+.bar-row.me .bar-f{background:linear-gradient(90deg,#2f7d8a,var(--cyan))}
+.bar-v{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.bar-row{grid-template-columns:1fr;gap:4px}}
