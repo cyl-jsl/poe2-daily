@@ -1,11 +1,62 @@
 {
   "_說明": "Jin 的下一件升級：每天用官方交易網站查最低開價。query 是官方 trade2 搜尋條件；regex 會加進商人 regex 頁「我的升級」。換裝或改構築後請 Claude 更新這份。",
-  "based_on": "2026-12-21 的配置（Lv88，遊戲內抗性已滿）：手套 Dusk Fist（點傷為火、冰，沒有閃電）、主手 Oblivion Bane 只有火焰點傷",
+  "based_on": "2026-12-21 的配置（Lv88，元素夜刃，保留抗性與偏斜；萊基亞塔的流動、錘子組不動）",
   "items": [
     {
-      "name": "手套：生命 ≥ 80＋攻擊附加閃電＋偏斜（閃避的 15% 以上）",
+      "name": "夜刃寶石升 19 級：未切割技能寶石（19 級）",
+      "slot": "寶石",
+      "why": "試算 +4.8%；需求角色 Lv84、智慧 80（你 82，戒指 2 Tempest Eye 不能拔）；20 級要 Lv90",
+      "ninja": "Uncut Skill Gem (Level 19)",
+      "count": 1
+    },
+    {
+      "name": "戒指 1：攻擊附加冰冷＋閃電、生命 ≥ 40、元素抗性合計 ≥ 60",
+      "slot": "戒指 1",
+      "why": "換掉 Grim Gyre，試算 +14.9%，抗性不掉",
+      "query": {
+        "filters": {
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          }
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_4067062424"
+              },
+              {
+                "id": "explicit.stat_1754445556"
+              },
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 40
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 60
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "手套：偏斜（閃避的 15% 以上）＋近戰技能 +2＋生命 ≥ 80",
       "slot": "手套",
-      "why": "抗性已滿；換成閃電點傷並保留生命與偏斜",
+      "why": "換掉 Dusk Fist，試算 +12.5%；混沌抗性會從 75% 掉到約 57%",
       "query": {
         "filters": {
           "type_filters": {
@@ -24,18 +75,21 @@
             "type": "and",
             "filters": [
               {
-                "id": "explicit.stat_3299347043",
-                "value": {
-                  "min": 80
-                }
-              },
-              {
-                "id": "explicit.stat_1754445556"
-              },
-              {
                 "id": "explicit.stat_3033371881",
                 "value": {
                   "min": 15
+                }
+              },
+              {
+                "id": "explicit.stat_9187492",
+                "value": {
+                  "min": 2
+                }
+              },
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 80
                 }
               }
             ]
