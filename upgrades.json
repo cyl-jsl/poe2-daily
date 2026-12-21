@@ -142,6 +142,15 @@
       "why": "還沒買的話",
       "ninja": "Liquid Despair",
       "count": 3
+    },
+    {
+      "name": "魔血（任意遺產）：最低一口價",
+      "slot": "腰帶",
+      "why": "長期目標；挑含灰岩之遺（抗性）的，最好再有白銀、硫磺、黃金或水銀。遺產是隨機的，實際組合要上交易網站自己看",
+      "query": {
+        "name": "Mageblood",
+        "type": "Utility Belt"
+      }
     }
   ],
   "regex": {
