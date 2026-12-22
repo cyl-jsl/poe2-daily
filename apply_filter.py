@@ -198,6 +198,103 @@ def ascii_comments(text):
     return "\n".join(fix(l) for l in text.split("\n"))
 
 
+# 四層音效：同一段旋律，越貴重唱得越完整、越大聲；越常掉越短越小聲。
+# jin-cute-*.wav 由 make_sounds.py 合成，放在過濾器資料夾；缺檔就改用原本的提示音。
+MIRROR = ("jin-cute-mirror.wav", 300) # 第 1 層：大獎
+JACKPOT = ("jin-cute-epic-s.wav", 300)
+HIGH = ("jin-cute-epic-a.wav", 240)   # 第 2 層：高價
+TODAY = ("jin-cute-sparkle.wav", 170)   # 第 3 層：看一眼
+MAYBE = ("jin-cute-question.wav", 170)
+LOOK = ("jin-cute-chirp.wav", 150)
+SOUND_BY_TAG = {  # NeverSink 的樣式標籤（! 後面）-> (音檔或提示音編號, 音量)
+    "apex_stier": JACKPOT,
+    **dict.fromkeys(["currency_a", "xeno_a", "fragments_a", "fragments_splinter1", "uniques_a",
+                     "itemproperty_achancing", "itemproperty_aecocraft"], HIGH),
+    "uniques_exceptional": MAYBE,
+    **dict.fromkeys(["exotics_artifact", "exotics_artifacthigh", "exotics_btier", "uniques_x"], LOOK),
+    # 第 4 層：背景
+    **dict.fromkeys(["currency_b", "xeno_b", "fragments_b", "fragments_splinter2", "typebased_gems1"], ("jin-cute-drop-b.wav", 120)),
+    **dict.fromkeys(["currency_c", "xeno_c", "fragments_c", "fragments_splinter3", "gear_tieredjewellery",
+                     "gear_jewelrare", "gear_jewelmagic"], ("jin-cute-drop-c.wav", 80)),
+    **dict.fromkeys(["currency_d", "xeno_d", "fragments_splinter4", "fragments_splinter5", "typebased_gems2"], ("jin-cute-drop-d.wav", 50)),
+    "maps_specialb": ("jin-cute-bell-high.wav", 120), "maps_regularhighest": ("jin-cute-bell.wav", 90),
+    "maps_specialc": ("jin-cute-bell.wav", 90),
+    **dict.fromkeys(["maps_regularhigh", "maps_regularmid", "maps_regularlow"], ("jin-cute-tok.wav", 50)),
+    **dict.fromkeys(["typebased_quest", "utility_unknownitem"], ("jin-cute-dingdong.wav", 150)),  # 不能漏撿，留大聲一點
+    **dict.fromkeys(["exotics_ctier", "exotics_dtier", "exotics_identifiedmod", "itemproperty_becocraft",
+                     "uniques_b", "uniques_xbossdrop"], ("jin-cute-xylo.wav", 100)),
+    "uniques_c": ("jin-cute-xylo-low.wav", 60),
+}
+SOUND_BY_HEAD = [  # 沒有標籤的規則（每日行情疊加）與例外，優先於標籤
+    (re.compile(r"^Show # Unique maybe|\$type->uniques \$tier->multispecial"), MAYBE),
+    (re.compile(r"^Show # (Unique )?T0\b"), JACKPOT),
+    (re.compile(r"^Show # (Unique )?T1\b"), HIGH),
+    (re.compile(r"^Show # (T2\b|Jin$)"), TODAY),  # Jin = 關注清單
+    (re.compile(r"^Show # Jin my build bases"), (LOOK[0], 60)),  # 你的構築底材：同樣的啾啾聲，小聲版
+]
+SOUND_BY_ID = {6: JACKPOT, 1: HIGH, 5: ("jin-cute-bell.wav", 90), 4: ("jin-cute-tok.wav", 50),
+               3: ("jin-cute-xylo.wav", 100), 2: ("jin-cute-drop-c.wav", 80)}  # NeverSink 日後新增標籤時的備援
+ALERT = re.compile(r"^(\s+)PlayAlertSound (\d+)( \d+)?[ \t]*$", re.M)
+
+
+def pick_sound(head, sound_id):
+    """依規則標題決定 (聲音, 音量)；不該動的回傳 None。"""
+    for pat, s in SOUND_BY_HEAD:
+        if pat.search(head):
+            return s
+    tag = re.search(r"!(\S+)", head)
+    return (SOUND_BY_TAG.get(tag.group(1)) if tag else None) or SOUND_BY_ID.get(sound_id)
+
+
+def add_voices(text, have):
+    """套用四層音效。have 是過濾器資料夾裡實際存在的檔名。回傳 (文字, 改了幾條)。"""
+    count = 0
+
+    def voiced(block, fixed=None):
+        head = block.split("\n", 1)[0]
+
+        def sub(m):
+            nonlocal count
+            s = fixed or pick_sound(head, int(m.group(2)))
+            if not s:
+                return m.group(0)
+            count += 1
+            name, vol = s
+            if isinstance(name, int):
+                return f"{m.group(1)}PlayAlertSound {name} {vol}"
+            if name in have:
+                return f'{m.group(1)}CustomAlertSound "{name}" {vol}'
+            return f"{m.group(1)}PlayAlertSound {m.group(2)} {vol}"
+        return ALERT.sub(sub, block)
+
+    out, mirror_done = [], MIRROR[0] not in have
+    for b in re.split(r"\n(?=(?:Show|Hide)\b)", text):
+        if not b.startswith("Show"):
+            out.append(b)
+            continue
+        if not mirror_done and re.search(r'^\tBaseType.*"Mirror of Kalandra"', b, re.M) and ALERT.search(b):
+            # 魔鏡獨立一條，放在原本那條前面；樣式照抄
+            rule = "\n".join(l for l in b.split("\n") if l.startswith("\t"))
+            rule = re.sub(r"^\tBaseType.*$", '\tBaseType == "Mirror of Kalandra"', rule, flags=re.M)
+            out.append(voiced("Show # Jin voice: mirror\n" + rule + "\n", MIRROR))
+            mirror_done = True
+        out.append(voiced(b))
+    return "\n".join(out), count
+
+
+def mute_drops(text):
+    """關掉所有規則（含隱藏的）的遊戲落地聲，只留自訂音效。Continue 規則只是裝飾，最後套用的規則會處理。"""
+    out = []
+    for b in re.split(r"\n(?=(?:Show|Hide)\b)", text):
+        if b.startswith(("Show", "Hide")) and not re.search(r"^\s+(DisableDropSound|Continue)\b", b, re.M):
+            lines = b.split("\n")
+            end = next((i for i, l in enumerate(lines[1:], 1) if not l.startswith("\t")), len(lines))
+            lines.insert(end, "\tDisableDropSound True")
+            b = "\n".join(lines)
+        out.append(b)
+    return "\n".join(out)
+
+
 def main():
     base_name = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_BASE
     d = filter_dir()
@@ -217,14 +314,17 @@ def main():
     header = (f"# Jin-Daily: daily price overlay + {base_name}\n"
               "# Generated by poe2-daily/apply_filter.py - do not edit (overwritten daily).\n\n")
     overlay = ascii_comments(overlay)
+    text, voices = add_voices(header + overlay + "\n" + base, set(os.listdir(d)))
+    text = mute_drops(text)
     out_path = os.path.join(d, OUT_NAME)
     tmp = out_path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        f.write(header + overlay + "\n" + base)
+        f.write(text)
     os.replace(tmp, out_path)
     first = overlay.splitlines()[1] if len(overlay.splitlines()) > 1 else ""
     print(f"已更新：{out_path}\n{first.strip('# ')}")
     print(f"交給 NeverSink（它已經一樣或更醒目）：{len(same)} 項")
+    print(f"四層音效：{voices} 條規則")
     if dropped:
         print(f"剔除 {len(dropped)} 個基底過濾器沒有的名稱：{'、'.join(dropped)}")
 
