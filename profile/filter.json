@@ -1,0 +1,38 @@
+{
+  "_說明": "過濾器的個人設定。改完執行 python apply_filter.py 就會套用。",
+  "base": "NeverSink's filter 2 - 3-STRICT.filter",
+  "output": "Jin-Humber.filter",
+
+  "_overlay_url": "每日行情規則的網址；改成 null 就只用 NeverSink 加音效，不套行情。",
+  "overlay_url": "https://cyl-jsl.github.io/poe2-daily/overlay.filter",
+
+  "hide_white_gear": true,
+  "hide_socketless_magic_gear": true,
+  "mute_drop_sounds": true,
+
+  "_maps": "只影響異界地圖（區域等級 65 以上）。tier 是未鑑定裝備的階級 1-5，低於這個數字就藏；填 0 就不藏。",
+  "maps_hide_magic_gear": true,
+  "maps_min_rare_tier": 4,
+  "maps_min_rare_jewellery_tier": 3,
+  "maps_hide_skill_gem_up_to": 18,
+
+  "_sounds": "[音檔, 音量 0-300]。音檔放在過濾器資料夾，也可以填遊戲內建提示音編號 1-16。刪掉某一項，就維持 NeverSink 原本的提示音。",
+  "sounds": {
+    "mirror": ["jin-cute-mirror.wav", 300],
+    "jackpot": ["jin-cute-epic-s.wav", 300],
+    "high": ["jin-cute-epic-a.wav", 270],
+    "today": ["jin-cute-sparkle.wav", 220],
+    "maybe": ["jin-cute-question.wav", 220],
+    "look": ["jin-cute-chirp.wav", 200],
+    "must_see": ["jin-cute-dingdong.wav", 200],
+    "currency_b": ["jin-cute-drop-b.wav", 180],
+    "currency_c": ["jin-cute-drop-c.wav", 150],
+    "currency_d": ["jin-cute-drop-d.wav", 120],
+    "map_top": ["jin-cute-bell-high.wav", 180],
+    "map_high": ["jin-cute-bell.wav", 150],
+    "map_low": ["jin-cute-tok.wav", 120],
+    "unique_normal": ["jin-cute-xylo.wav", 160],
+    "unique_low": ["jin-cute-xylo-low.wav", 120],
+    "my_bases": ["jin-cute-chirp.wav", 110]
+  }
+}

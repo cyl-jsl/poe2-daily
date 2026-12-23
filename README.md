@@ -39,8 +39,8 @@
 ### apply_filter.py 的處理順序
 
 1. 下載 `overlay.filter`，不完整就停止並保留舊檔
-2. 插入「隱藏白裝與沒插槽藍裝」
-3. 把構築底材規則移到 NeverSink 隱藏稀有裝之前
+2. 插入「隱藏白裝與沒插槽藍裝」，以及異界地圖的精簡規則
+3. 把構築底材規則移到隱藏稀有裝的規則之前
 4. 剔除 NeverSink 沒有的物品名稱，避免遊戲載入失敗
 5. 比對樣式，疊加規則只升級、不降級
 6. 套用四層音效，魔鏡獨立一條
@@ -66,21 +66,32 @@
 
 階層依 NeverSink 規則標題的樣式標籤（`!currency_a` 這類）判斷。缺音檔時，該項會退回遊戲內建提示音。
 
-### 想改什麼看哪裡
+### 模組分工
 
-| 想改 | 檔案 |
-|---|---|
-| 價格分級、顏色、字體 | [filter_overlay.py](filter_overlay.py) |
-| 掉落對應的音效與音量、隱藏規則、基底過濾器 | [apply_filter.py](apply_filter.py) |
-| 音效本身 | [make_sounds.py](make_sounds.py) |
-| 關注清單、撿取門檻、行情 T2 門檻 | [watchlist.json](watchlist.json) |
+| 模組 | 只負責什麼 | 檔案 |
+|---|---|---|
+| 篩選器 | 合併行情規則與 NeverSink，處理顯示與隱藏 | [filter/](filter/) |
+| 音效 | 合成音檔、決定哪條規則屬於哪一階、靜音 | [sound/](sound/) |
+| 個人設定 | 基底嚴格度、隱藏開關、每一階的音檔與音量 | [profile/filter.json](profile/filter.json) |
+| 本機執行入口 | 讀設定、下載行情、依序呼叫上面兩個模組、寫檔 | [apply_filter.py](apply_filter.py) |
 
+篩選器與音效互不呼叫。行情、網站與報告還沒拆分，仍在根目錄；行情規則的價格分級、顏色與字體在 [filter_overlay.py](filter_overlay.py)，關注清單與門檻在 [watchlist.json](watchlist.json)。
+
+### 給其他人用
+
+不需要照 Jin 的需求，也不一定要排程。複製 `profile/filter.json` 改成自己的，再執行 `python apply_filter.py 我的設定.json`：
+
+- `base`：換成其他嚴格度
+- `hide_white_gear`、`hide_socketless_magic_gear`：改成 `false` 就照 NeverSink 原本的顯示
+- `maps_` 開頭的四項：異界地圖裡藏掉藍裝、低階未鑑定黃裝與低等級未切割技能寶石，改成 `false` 或 `0` 就不藏
+- `overlay_url`：改成 `null` 就不套每日行情，也就不需要排程。預設的行情規則含有 Jin 的構築底材提示
+- `sounds`：換音檔或調音量
 ### 換電腦或更新 NeverSink
 
 以下的「過濾器資料夾」是「文件」裡的 `My Games\Path of Exile 2`。
 
 1. 從 [NeverSink-Filter-for-PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) 下載，把 `.filter` 檔放進過濾器資料夾。NeverSink 本體不會自動更新，新聯盟前要手動重做這一步。
-2. 產生音效（需要 `numpy`）：`python make_sounds.py "<過濾器資料夾>"`。只更新 NeverSink 時可略過。
+2. 產生音效（需要 `numpy`）：`python -m sound.synth "<過濾器資料夾>"`。只更新 NeverSink 時可略過。
 3. 合併：`python apply_filter.py`，輸出要有「四層音效：N 條規則」。
 4. 換電腦時，在 Windows 工作排程器建立定時工作執行 `apply.cmd`。程式填 `conhost.exe`、引數填 `--headless cmd.exe /c "<專案路徑>\apply.cmd"`，執行時就不會跳出視窗。
 

@@ -1,6 +1,6 @@
 """合成過濾器用的可愛音效（非人聲、原創），輸出 jin-cute-*.wav 到指定資料夾。
 
-用法：python make_sounds.py <輸出資料夾>（需要 numpy；平常更新過濾器用不到這支）
+用法：python -m sound.synth <輸出資料夾>（需要 numpy；平常更新過濾器用不到這支）
 """
 import os
 import sys
