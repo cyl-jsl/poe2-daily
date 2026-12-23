@@ -16,7 +16,7 @@ ARCH_SVG = """<svg class="arch" viewBox="0 0 1100 430" xmlns="http://www.w3.org/
 <text x="36" y="100">poe.ninja 經濟 API</text><text x="36" y="200">官方交易所掛單</text><text x="36" y="300">港台官方譯名</text>
 <text x="336" y="100">collect 抓行情</text><text x="336" y="200">verify 交叉驗證</text><text x="336" y="320">filter_overlay 分級</text>
 <text x="606" y="96">每日報告 .md / .html</text><text x="606" y="176">網站（GitHub Pages）</text><text x="606" y="256">overlay.filter</text><text x="606" y="336">snapshots 歷史快照</text>
-<text x="886" y="180">apply_filter 合併</text><text x="886" y="300">遊戲：Jin-Daily</text></g>
+<text x="886" y="180">apply_filter 合併</text><text x="886" y="300">遊戲：Jin-Humber</text></g>
 <g font-size="12" fill="#8e8a80">
 <text x="36" y="122">14 類可堆疊物品、7 日走勢</text><text x="36" y="222">每種通貨分開查、最低 5 筆中位數</text><text x="36" y="322">tw_names.json + overrides.json</text>
 <text x="336" y="122">換算神聖石、7 日漲跌校正</text><text x="336" y="222">高估／低估／掛單少／相符</text><text x="336" y="342">T0 / T1 / T2，不隱藏任何東西</text>
@@ -35,7 +35,7 @@ LAYERS = [
                                     "差 2 倍以上標 ⚠；掛單 &lt; 3 筆只供參考", "官方有隱藏總限流：單雙日輪流驗證兌換所與寶石，另一類沿用前一天", "限流時主動停手，不拖垮排程"]),
     ("3 · 產出", "live", "publish", ["每日報告（Markdown、HTML）", "這個網站：今日行情、全部物品搜尋、歷史",
                                      "overlay.filter：只升級值錢物品"]),
-    ("4 · 遊戲內", "live", "apply", ["本機排程合併成 Jin-Daily.filter", "開機、08:45、每 3 小時更新；錯過會補跑",
+    ("4 · 遊戲內", "live", "apply", ["本機排程合併成 Jin-Humber.filter", "開機、08:45、每 3 小時更新；錯過會補跑",
                                      "下載失敗保留舊檔，不會弄壞過濾器"]),
 ]
 
@@ -48,8 +48,8 @@ PAINS = [
 
 FLOW = [
     ("08:00", "雲端抓 poe.ninja 行情、查官方掛單、產生報告與 overlay.filter，推上 GitHub"),
-    ("08:45 或開機時", "本機排程下載 overlay.filter，接在 NeverSink 最上方，存成 Jin-Daily.filter"),
-    ("進遊戲前", "在「選項 → 遊戲 → 物品過濾器」重新選一次 Jin-Daily"),
+    ("08:45 或開機時", "本機排程下載 overlay.filter，接在 NeverSink 最上方，存成 Jin-Humber.filter"),
+    ("進遊戲前", "在「選項 → 遊戲 → 物品過濾器」重新選一次 Jin-Humber"),
     ("刷圖中", "紅色＝T0 一定撿、紫色＝T1 高價、黃色＝T2 值得撿、棕底青框＝傳奇可能值錢；其餘照 NeverSink 3-STRICT（弱稀有裝與雜物已隱藏）"),
     ("包包裡的裝備", "滑鼠指著按 Ctrl+D（Exiled Exchange 2），直接看相似物品的開價；Ctrl+Alt+D 看詞綴階層"),
     ("整理倉庫", "商人 regex 找值錢通貨；把物品 Ctrl+C 貼到估價頁算總值、篩稀有裝"),

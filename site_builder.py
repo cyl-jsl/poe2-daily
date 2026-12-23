@@ -119,8 +119,8 @@ def index_html(ctx, cfg, updated):
                      f"<span class='muted'>{lo}｜{fs.get(name, 0)} 項</span></div><div class='chips'>{chips}{more}</div></div>")
     b.append("<section id='filter'><h2>今天的過濾器疊加規則</h2><p class='note'>只把今天值錢的物品升級，不隱藏任何東西；"
              "被官方驗證為「高估」的不升級。未切割寶石依等級另外判斷。</p>" + "".join(cards)
-             + "<div class='how'><b>怎麼用</b><ol><li>本機排程每天 8:45、登入時、每 3 小時自動合併成 <code>Jin-Daily.filter</code>。</li>"
-               "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Jin-Daily；更新後重新選一次就會套用。</li>"
+             + "<div class='how'><b>怎麼用</b><ol><li>本機排程每天 8:45、登入時、每 3 小時自動合併成 <code>Jin-Humber.filter</code>。</li>"
+               "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Jin-Humber；更新後重新選一次就會套用。</li>"
                "<li>只要規則檔：<a href='overlay.filter'>overlay.filter</a></li></ol></div></section>")
 
     b.append(uniques_html(ctx.get("uniques"), ctx["m"] if "m" in ctx else {}))

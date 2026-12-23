@@ -200,7 +200,7 @@ def loud(x):
     return np.sqrt(np.convolve(x * x, np.ones(w) / w, "valid").max())
 
 
-def limit(x, knee=.5, top=.84):
+def limit(x, knee=.5, top=.89):
     """柔性限幅：超過 knee 的峰值圓滑地壓到 top 以下，不爆音。"""
     a = np.abs(x)
     return np.where(a > knee, np.sign(x) * (knee + (top - knee) * np.tanh((a - knee) / (top - knee))), x)
@@ -210,7 +210,7 @@ def main(out):
     for name, make in SOUNDS.items():
         x = make()
         x = spacious(x, *SPACE[name]) if name in SPACE else np.stack([x, x])
-        target = -8 if name in ("mirror", "epic-s") else -10  # 大獎再響一點，其餘統一，層次交給過濾器
+        target = -6.5 if name in ("mirror", "epic-s") else -8  # 大獎再響一點，其餘統一，層次交給過濾器
         for _ in range(3):
             x = limit(x * 10 ** (target / 20) / loud(x))
         path = os.path.join(out, f"jin-cute-{name}.wav")

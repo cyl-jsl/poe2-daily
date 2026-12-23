@@ -1,7 +1,7 @@
-"""本機執行：下載今天的疊加規則，接在你的 NeverSink 過濾器最上方，存成「Jin-Daily.filter」。
+"""本機執行：下載今天的疊加規則，接在你的 NeverSink 過濾器最上方，存成「Jin-Humber.filter」。
 
 用法：python apply_filter.py [基底過濾器檔名]
-遊戲裡選一次「Jin-Daily」，之後每天更新只要在遊戲的過濾器選單重新選一次（或重登）就會套用。
+遊戲裡選一次「Jin-Humber」，之後每天更新只要在遊戲的過濾器選單重新選一次（或重登）就會套用。
 """
 import os
 import re
@@ -10,7 +10,7 @@ import urllib.request
 
 OVERLAY_URL = "https://cyl-jsl.github.io/poe2-daily/overlay.filter"
 DEFAULT_BASE = "NeverSink's filter 2 - 3-STRICT.filter"  # 大推圖用：多隱藏弱稀有裝與雜物
-OUT_NAME = "Jin-Daily.filter"
+OUT_NAME = "Jin-Humber.filter"
 MARK = "# Jin 每日行情疊加規則結束"
 ANCHOR = "# [[0400]] IDENTIFIED MODS: RECOMBINATOR MODS"  # 放在珍稀基底／機會石區段之後，那些特殊白底照樣顯示
 NO_WHITE = (
@@ -202,10 +202,10 @@ def ascii_comments(text):
 # jin-cute-*.wav 由 make_sounds.py 合成，放在過濾器資料夾；缺檔就改用原本的提示音。
 MIRROR = ("jin-cute-mirror.wav", 300) # 第 1 層：大獎
 JACKPOT = ("jin-cute-epic-s.wav", 300)
-HIGH = ("jin-cute-epic-a.wav", 240)   # 第 2 層：高價
-TODAY = ("jin-cute-sparkle.wav", 170)   # 第 3 層：看一眼
-MAYBE = ("jin-cute-question.wav", 170)
-LOOK = ("jin-cute-chirp.wav", 150)
+HIGH = ("jin-cute-epic-a.wav", 270)   # 第 2 層：高價
+TODAY = ("jin-cute-sparkle.wav", 220)   # 第 3 層：看一眼
+MAYBE = ("jin-cute-question.wav", 220)
+LOOK = ("jin-cute-chirp.wav", 200)
 SOUND_BY_TAG = {  # NeverSink 的樣式標籤（! 後面）-> (音檔或提示音編號, 音量)
     "apex_stier": JACKPOT,
     **dict.fromkeys(["currency_a", "xeno_a", "fragments_a", "fragments_splinter1", "uniques_a",
@@ -213,27 +213,27 @@ SOUND_BY_TAG = {  # NeverSink 的樣式標籤（! 後面）-> (音檔或提示�
     "uniques_exceptional": MAYBE,
     **dict.fromkeys(["exotics_artifact", "exotics_artifacthigh", "exotics_btier", "uniques_x"], LOOK),
     # 第 4 層：背景
-    **dict.fromkeys(["currency_b", "xeno_b", "fragments_b", "fragments_splinter2", "typebased_gems1"], ("jin-cute-drop-b.wav", 120)),
+    **dict.fromkeys(["currency_b", "xeno_b", "fragments_b", "fragments_splinter2", "typebased_gems1"], ("jin-cute-drop-b.wav", 180)),
     **dict.fromkeys(["currency_c", "xeno_c", "fragments_c", "fragments_splinter3", "gear_tieredjewellery",
-                     "gear_jewelrare", "gear_jewelmagic"], ("jin-cute-drop-c.wav", 80)),
-    **dict.fromkeys(["currency_d", "xeno_d", "fragments_splinter4", "fragments_splinter5", "typebased_gems2"], ("jin-cute-drop-d.wav", 50)),
-    "maps_specialb": ("jin-cute-bell-high.wav", 120), "maps_regularhighest": ("jin-cute-bell.wav", 90),
-    "maps_specialc": ("jin-cute-bell.wav", 90),
-    **dict.fromkeys(["maps_regularhigh", "maps_regularmid", "maps_regularlow"], ("jin-cute-tok.wav", 50)),
-    **dict.fromkeys(["typebased_quest", "utility_unknownitem"], ("jin-cute-dingdong.wav", 150)),  # 不能漏撿，留大聲一點
+                     "gear_jewelrare", "gear_jewelmagic"], ("jin-cute-drop-c.wav", 150)),
+    **dict.fromkeys(["currency_d", "xeno_d", "fragments_splinter4", "fragments_splinter5", "typebased_gems2"], ("jin-cute-drop-d.wav", 120)),
+    "maps_specialb": ("jin-cute-bell-high.wav", 180), "maps_regularhighest": ("jin-cute-bell.wav", 150),
+    "maps_specialc": ("jin-cute-bell.wav", 150),
+    **dict.fromkeys(["maps_regularhigh", "maps_regularmid", "maps_regularlow"], ("jin-cute-tok.wav", 120)),
+    **dict.fromkeys(["typebased_quest", "utility_unknownitem"], ("jin-cute-dingdong.wav", 200)),  # 不能漏撿，留大聲一點
     **dict.fromkeys(["exotics_ctier", "exotics_dtier", "exotics_identifiedmod", "itemproperty_becocraft",
-                     "uniques_b", "uniques_xbossdrop"], ("jin-cute-xylo.wav", 100)),
-    "uniques_c": ("jin-cute-xylo-low.wav", 60),
+                     "uniques_b", "uniques_xbossdrop"], ("jin-cute-xylo.wav", 160)),
+    "uniques_c": ("jin-cute-xylo-low.wav", 120),
 }
 SOUND_BY_HEAD = [  # 沒有標籤的規則（每日行情疊加）與例外，優先於標籤
     (re.compile(r"^Show # Unique maybe|\$type->uniques \$tier->multispecial"), MAYBE),
     (re.compile(r"^Show # (Unique )?T0\b"), JACKPOT),
     (re.compile(r"^Show # (Unique )?T1\b"), HIGH),
     (re.compile(r"^Show # (T2\b|Jin$)"), TODAY),  # Jin = 關注清單
-    (re.compile(r"^Show # Jin my build bases"), (LOOK[0], 60)),  # 你的構築底材：同樣的啾啾聲，小聲版
+    (re.compile(r"^Show # Jin my build bases"), (LOOK[0], 110)),  # 你的構築底材：同樣的啾啾聲，小聲版
 ]
-SOUND_BY_ID = {6: JACKPOT, 1: HIGH, 5: ("jin-cute-bell.wav", 90), 4: ("jin-cute-tok.wav", 50),
-               3: ("jin-cute-xylo.wav", 100), 2: ("jin-cute-drop-c.wav", 80)}  # NeverSink 日後新增標籤時的備援
+SOUND_BY_ID = {6: JACKPOT, 1: HIGH, 5: ("jin-cute-bell.wav", 150), 4: ("jin-cute-tok.wav", 120),
+               3: ("jin-cute-xylo.wav", 160), 2: ("jin-cute-drop-c.wav", 150)}  # NeverSink 日後新增標籤時的備援
 ALERT = re.compile(r"^(\s+)PlayAlertSound (\d+)( \d+)?[ \t]*$", re.M)
 
 
@@ -305,13 +305,13 @@ def main():
     with urllib.request.urlopen(req, timeout=30) as r:
         overlay = r.read().decode("utf-8").replace("\r\n", "\n")
     if MARK not in overlay or "Show #" not in overlay:
-        sys.exit("下載的疊加規則不完整，這次不更新（保留舊的 Jin-Daily.filter）。")
+        sys.exit("下載的疊加規則不完整，這次不更新（保留舊的 Jin-Humber.filter）。")
     base = open(base_path, encoding="utf-8").read().replace("\r\n", "\n")
     base = hide_white(base)
     overlay, base = place_bases(overlay, base)
     overlay, dropped = keep_known(overlay, base)
     overlay, same = drop_downgrades(overlay, base)
-    header = (f"# Jin-Daily: daily price overlay + {base_name}\n"
+    header = (f"# Jin-Humber: daily price overlay + {base_name}\n"
               "# Generated by poe2-daily/apply_filter.py - do not edit (overwritten daily).\n\n")
     overlay = ascii_comments(overlay)
     text, voices = add_voices(header + overlay + "\n" + base, set(os.listdir(d)))
