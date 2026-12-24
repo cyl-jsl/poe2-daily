@@ -86,3 +86,39 @@ textarea:focus{outline:1px solid var(--gold)}
 
 tr.me td{background:rgba(70,200,220,.08)}tr.me td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
 section h3{font-weight:500;font-size:15px;margin:14px 0 6px;color:var(--muted,#9a9a9a)}
+.cp:focus-visible,#composer button:focus-visible,.cx-cards button:focus-visible,summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.cx-hero{padding-bottom:0}.cx-hero+section{margin-top:18px}
+.cx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
+.cx-card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--text);font:inherit;cursor:pointer}
+.cx-card:hover{border-color:var(--gold);background:var(--panel2)}.cx-card b{display:block;font-size:17px;color:var(--gold2)}
+.cx-card span{color:var(--muted);font-size:13px}.cx-own .cx-card{border-color:#4a3c1e}
+.cx-ops{display:flex;gap:4px;justify-content:flex-end}.cx-ops button,.cx-link{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:6px 8px;cursor:pointer}
+.cx-ops button:hover,.cx-link:hover{color:var(--text)}
+.cx-box{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.cx-tabs{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:12px}
+.cx-tabs button{flex:1;background:none;border:0;border-radius:8px;color:var(--muted);font:inherit;padding:8px;cursor:pointer}
+.cx-tabs button.on{background:#241f14;color:var(--gold2)}
+#cxFind{width:100%;min-width:0;padding:12px 14px}
+.cx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.cx-chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--text);font:inherit;font-size:14px;padding:7px 14px;cursor:pointer}
+.cx-chip:hover{border-color:var(--gold)}.cx-chip.no{color:var(--down)}.cx-chip.new{border-style:dashed;color:var(--gold2)}
+.cx-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}#cxRows:not(:empty){margin-top:12px}
+.cx-name{flex:1;min-width:0}.cx-flip{width:52px;background:#16301f;color:var(--up);border:0;border-radius:8px;font:inherit;font-size:13px;padding:6px 0;cursor:pointer}
+.cx-row.no .cx-flip{background:#3a1b18;color:var(--down)}
+.cx-num{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.cx-num button{width:34px;background:var(--panel2);border:0;color:var(--text);font:inherit;cursor:pointer}
+.cx-num input{width:48px;min-width:0;border:0;border-radius:0;padding:7px 0;text-align:center}
+.cx-del{background:none;border:0;color:var(--muted);font:inherit;padding:6px 8px;cursor:pointer}.cx-del:hover{color:var(--down)}
+#cxBar{border-top:1px solid var(--line);padding-top:14px}#cxBar .note{margin:8px 0 0}
+.cx-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cx-main{background:var(--gold);color:#17130a;border:0;border-radius:10px;font:inherit;font-weight:700;padding:10px 32px;cursor:pointer}.cx-main:hover{background:var(--gold2)}
+#composer details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px}summary:hover{color:var(--text)}
+#cxOut{display:block;margin:10px 0;color:var(--gold2);word-break:break-all}
+.cx-more{margin:34px 0}.cx-more>summary{font-size:16px;padding:8px 0}
+#cxToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--gold2);color:#17130a;border-radius:99px;padding:10px 22px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:9;max-width:92vw}
+#cxToast.on{opacity:1;transform:translate(-50%,0)}@media(prefers-reduced-motion:reduce){#cxToast{transition:none}}
+@media(max-width:480px){.cx-box{padding:14px}.cx-row{gap:6px}.cx-row>.muted{display:none}}
+.bar{height:auto;min-height:58px}
+@media(max-width:700px){.brand{white-space:nowrap}nav{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}nav a{white-space:nowrap}}
+#composer{scroll-margin-top:110px}
+.cx-tmp{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0}#cxToast.on{user-select:text;pointer-events:auto}

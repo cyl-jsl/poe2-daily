@@ -220,6 +220,7 @@ def publish(root, today, report_page, ctx, cfg):
         "style.css": open(os.path.join(here, "web", "style.css"), encoding="utf-8").read(),
         "valuer.js": open(os.path.join(here, "web", "valuer.js"), encoding="utf-8").read(),
         "valuer.html": page("估價", VALUER_BODY.replace("{XD}", str(ctx["ex_per_div"])), "估價", updated),
+        "composer.js": open(os.path.join(here, "web", "composer.js"), encoding="utf-8").read(),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
         "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),

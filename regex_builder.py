@@ -5,6 +5,8 @@
 """
 import re
 
+import regex_mods
+
 LIMIT = 50
 
 # (分組, 名稱, regex, 說明, 應該命中的範例, 不該命中的範例)
@@ -101,14 +103,13 @@ def page_body(ctx):
                 f"<div class='rx-b'><code>{E(q)}</code><button class='cp' data-t='{E(q)}'>複製</button></div>"
                 f"<div class='note'>{E(note)}</div></div>")
 
-    b = ["<section class='hero'><p class='eyebrow'>REGEX</p><h1>商人與倉庫搜尋字串</h1>"
-         "<p class='lead'>在商人、倉庫或背包按 Ctrl+F，貼上字串，符合的物品會亮起來。全部是繁中客戶端的字，"
-         "每條含引號都在 50 字以內。</p></section>"]
-    b.append("<section><h2>進商人先貼這條</h2>" + row(COMBO[1], COMBO[2], COMBO[3]) + "</section>")
+    quick = [("進商人先貼", COMBO[1], quoted(COMBO[2]))]
     mine = (ctx.get("upgrades_cfg") or {}).get("regex")
     if mine and check_one(mine["pattern"], mine["hit"], mine["miss"]):
-        b.append("<section><h2>我的升級</h2><p class='note'>依你的構築需要的詞綴產生（upgrades.json），換裝或改構築時跟著更新。</p>"
-                 + row(mine["label"], mine["pattern"], "倉庫、商人、背包都能用；亮起來的再看價格頁「你的下一件升級」。") + "</section>")
+        quick.append(("我的升級", re.sub(r"^我的升級：", "", mine["label"]), quoted(mine["pattern"])))
+    b = ["<section class='hero cx-hero'><h1>點一下就複製</h1>"
+         "<p class='lead'>到遊戲的商人、倉庫或背包按 <code>Ctrl+F</code> 貼上，符合的就會亮起來。</p></section>",
+         regex_mods.section(quick), "<details class='cx-more'><summary>更多現成字串</summary>"]
     for group in ("商人買裝", "防禦補洞", "賣前檢查", "刷圖"):
         items = [g for g in GEAR if g[0] == group]
         b.append(f"<section><h2>{E(group)}</h2><div class='rxs'>"
@@ -125,7 +126,8 @@ def page_body(ctx):
     b.append("<section><div class='how'><b>注意</b><ol>"
              "<li>商人買裝的字串只看詞綴，不看基底；亮起來後還要自己確認是不是你能用的部位或武器。</li>"
              "<li>「鞋子跑速」也會命中「衝刺時增加…移動速度」，看到請自己分辨。</li>"
-             "<li>這些字串是依遊戲資料寫的，還沒有在遊戲裡實際貼過；不亮或亮錯請截圖給我。</li></ol></div></section>")
-    b.append("<script>document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.t);"
+             "<li>這些字串是依遊戲資料寫的，還沒有在遊戲裡實際貼過；不亮或亮錯請截圖給我。</li></ol></div></section>"
+             "</details>")
+    b.append("<script>document.querySelectorAll('.cp[data-t]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.t);"
              "b.textContent='已複製';setTimeout(()=>b.textContent='複製',1200)})</script>")
     return "".join(b)

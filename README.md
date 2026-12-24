@@ -86,6 +86,10 @@
 - `maps_` 開頭的四項：異界地圖裡藏掉藍裝、低階未鑑定黃裝與低等級未切割技能寶石，改成 `false` 或 `0` 就不藏
 - `overlay_url`：改成 `null` 就不套每日行情，也就不需要排程。預設的行情規則含有 Jin 的構築底材提示
 - `sounds`：換音檔或調音量
+### 自由組合搜尋字串
+
+網站的「商人 regex」頁最上面是點一下就複製的卡片，下面可以搜尋詞綴、改門檻、避開不要的，組好後能存成自己的卡片。詞綴目錄在 [regex_mods.py](regex_mods.py)，想加詞綴就照格式加一行；畫面在 [web/composer.js](web/composer.js)。
+
 ### 換電腦或更新 NeverSink
 
 以下的「過濾器資料夾」是「文件」裡的 `My Games\Path of Exile 2`。
