@@ -1,0 +1,39 @@
+/* 祭祀玩法頁（atlas_ritual.py、atlas-ritual.js） */
+.rt-steps{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:64px;z-index:4}
+.rt-steps button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;background:none;border:0;border-radius:10px;color:var(--muted);font:inherit;font-size:16px;padding:10px 4px;cursor:pointer}
+.rt-steps button.on{background:#241f14;color:var(--gold2);font-weight:700}.rt-steps button:hover{color:var(--text)}
+.rt-steps .ex-i{width:26px;height:26px;margin-right:4px;vertical-align:0;flex:none}
+.rt-pane{margin:18px 0}.rt-pane[hidden]{display:none}
+.rt-two{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.rt-pane input{min-width:0}
+.rt-nodes{list-style:none;margin:10px 0 0;padding:0;counter-reset:rt}
+.rt-nodes li{counter-increment:rt;border-top:1px solid var(--line)}
+.rt-nodes label{display:flex;align-items:center;gap:10px;padding:9px 2px;cursor:pointer}
+.rt-nodes label::before{content:counter(rt);flex:none;width:22px;text-align:center;color:var(--muted);font-size:13px}
+.rt-nodes input{flex:none;width:18px;height:18px;accent-color:var(--gold)}
+.rt-nodes .ex-i{flex:none;margin:0;border-radius:50%}
+.rt-nt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0}.rt-nt small{flex-basis:100%;font-size:13.5px}
+.rt-nodes li.done b{color:var(--muted);text-decoration:line-through}.rt-nodes li.done .ex-i{opacity:.45}
+.rt-pick{margin:12px 0 0}.rt-pick b{color:var(--gold2)}
+#rtInvig h3,#rtWoe h3{margin-bottom:10px}
+.rt-altars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px}
+.rt-altar h3{margin:0}.rt-altar .cx-chips{margin:8px 0 0}
+.rt-order{display:inline-flex;gap:8px;align-items:center;margin:0 0 0 14px;font-size:18px}.rt-order b.hot{color:var(--gold2)}
+.rt-rules{list-style:none;padding:0;margin:18px 0}.rt-rules li{display:flex;gap:6px;align-items:flex-start;margin:9px 0}
+.rt-rules .ex-i{flex:none;width:26px;height:26px;vertical-align:0}.rt-rules b{color:var(--gold2)}
+.rt-wallet h3{margin:0 0 6px}.rt-wrow{flex-wrap:wrap}.rt-wrow .ex-i{flex:none;margin:0}.rt-wl{flex:1;min-width:96px}
+.rt-wallet .cx-num input{width:76px}.rt-adv{margin-top:8px}.rt-adv summary{margin-bottom:4px}
+.rt-in{width:76px;padding:7px 8px;text-align:right}.rt-name{width:100%;text-align:left}
+.rt-unit{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rt-om{gap:2px}.rt-om small{margin-left:6px;font-size:12px}.rt-hot{color:var(--gold2)}
+.rt-cart{margin-top:10px}.rt-thin{margin-left:8px}
+.rt-crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 84px 30px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rt-cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-tag{font-size:14px;padding:4px 0;text-align:center}.rt-tag:empty{visibility:hidden}
+#rtPlan .ex-order li>*{margin-right:8px}
+@media(max-width:560px){
+.rt-steps button{font-size:14px;padding:9px 2px}.rt-steps .ex-i{width:22px;height:22px;margin-right:2px}
+.rt-crow{grid-template-columns:minmax(0,1fr) 84px 30px;grid-template-areas:"n t d" "c v v"}
+.rt-crow>.rt-cn{grid-area:n}.rt-crow>.rt-tag{grid-area:t}.rt-crow>.cx-del{grid-area:d}
+.rt-crow>.rt-unit:nth-of-type(2){grid-area:c}.rt-crow>.rt-unit:nth-of-type(3){grid-area:v;justify-self:end}
+.rt-order{margin:8px 0 0;display:flex}}

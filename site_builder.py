@@ -2,15 +2,23 @@
 import datetime as dt
 import html
 import json
+import glob
 import os
+import shutil
 
+import atlas_pages
 import regex_builder
 import site_extras
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#mech", "最賺機制"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("index.html#streamers", "實況主"), ("regex.html", "商人 regex"), ("valuer.html", "估價"), ("feedback.html", "回饋"),
-       ("system.html", "系統架構"), ("history.html", "歷史")]
+# 導覽分四組：(組名, 組的連結或 None, [(連結, 名稱)])；輿圖玩法的子項由 atlas_pages.GUIDES 補上
+NAV = [("今日行情", "index.html", [("index.html", "今日行情"), ("index.html#mech", "最賺機制"), ("index.html#items", "全部物品"),
+                                 ("index.html#uniques", "傳奇裝"), ("index.html#builds", "熱門職業"),
+                                 ("index.html#streamers", "實況主"), ("history.html", "歷史")]),
+       ("輿圖玩法", "atlas.html", [("atlas.html", "總覽")]),
+       ("工具", None, [("regex.html", "商人 regex"), ("valuer.html", "估價"), ("index.html#filter", "過濾器")]),
+       ("關於", None, [("feedback.html", "回饋"), ("system.html", "系統架構")])]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
 
@@ -53,12 +61,21 @@ def _badge(r, ex_per_div):
 
 
 def page(title, body, active, updated):
-    nav = "".join(f'<a href="{h}"{" class=on" if t == active else ""}>{t}</a>' for h, t in NAV)
+    nav = ""
+    for name, href, items in NAV:
+        if name == "輿圖玩法":
+            items = items + [(f, t) for f, t, _fn, _d in atlas_pages.GUIDES.values()]
+        on = active == name or any(t == active for _h, t in items)
+        head = (f"<a class='nv-t{' on' if on else ''}' href='{href}'>{name}</a>" if href
+                else f"<button type='button' class='nv-t{' on' if on else ''}'>{name}</button>")
+        nav += (f"<div class='nv'>{head}<div class='nv-m'>"
+                + "".join(f"<a href='{h}'{' class=on' if t == active else ''}>{t}</a>" for h, t in items) + "</div></div>")
     return (f"<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>{E(title)}｜PoE2 每日行情</title><link rel='stylesheet' href='style.css'></head><body>"
             f"<header class='top'><div class='wrap bar'><a class='brand' href='index.html'>"
-            f"<span class='gem'></span>PoE2 每日行情</a><nav>{nav}</nav></div></header>"
+            f"<span class='gem'></span>PoE2 每日行情</a><input type='checkbox' id='nvT' class='nv-c' aria-label='開關選單'><label for='nvT' class='nv-b'>選單</label>"
+            f"<nav>{nav}</nav></div></header>"
             f"<main class='wrap'>{body}</main>"
             f"<footer class='wrap foot'>更新於 {E(updated)}（台灣時間）｜資料：poe.ninja 經濟 API、官方交易所線上掛單"
             f"｜只讀資料，不密語、不交易｜<a href='https://github.com/cyl-jsl/poe2-daily'>原始碼</a></footer>"
@@ -221,12 +238,17 @@ def publish(root, today, report_page, ctx, cfg):
         "valuer.js": open(os.path.join(here, "web", "valuer.js"), encoding="utf-8").read(),
         "valuer.html": page("估價", VALUER_BODY.replace("{XD}", str(ctx["ex_per_div"])), "估價", updated),
         "composer.js": open(os.path.join(here, "web", "composer.js"), encoding="utf-8").read(),
+        "expedition.js": open(os.path.join(here, "web", "expedition.js"), encoding="utf-8").read(),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
         "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),
         "feedback.html": page("回饋", site_extras.feedback_body(ctx.get("feedback")), "回饋", updated),
         "system.html": page("系統架構", site_system.body(ctx, cfg), "系統架構", updated),
     }
+    files.update({f: page(t, body, "輿圖玩法", updated) for f, t, body in atlas_pages.pages(ctx)})
     for name, text in files.items():
         open(os.path.join(site, name), "w", encoding="utf-8", newline="\n").write(text)
+    shutil.copytree(os.path.join(here, "web", "icons"), os.path.join(site, "icons"), dirs_exist_ok=True)
+    for f in glob.glob(os.path.join(here, "web", "atlas-*.*")):  # 各玩法頁自己的 js / css
+        shutil.copy(f, site)
     open(os.path.join(site, "history.html"), "w", encoding="utf-8").write(history_html(site, updated))

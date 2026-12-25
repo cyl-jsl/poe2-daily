@@ -1,0 +1,44 @@
+/* 阿茲里的神廟（瓦爾遺跡）玩法頁 */
+.va-sub{font-size:15px;font-weight:400;margin-left:6px;white-space:nowrap}
+.va-steps{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:64px;z-index:4}
+.va-steps button{flex:1;min-width:0;background:none;border:0;border-radius:10px;color:var(--muted);font:inherit;font-size:15px;padding:10px 2px;cursor:pointer;white-space:nowrap}
+.va-steps button.on{background:#241f14;color:var(--gold2);font-weight:700}.va-steps button:hover{color:var(--text)}
+.va-steps .ex-i{width:24px;height:24px;vertical-align:-6px;margin-right:4px}
+.va-pane{margin:18px 0}.va-pane[hidden]{display:none}
+.va-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}.va-grow{flex:1;min-width:0}
+.va-row .ex-i{margin-right:0}.va-row .ex-chk{margin:0}
+.va-pts{margin-left:auto;color:var(--gold2)}.va-verdict{color:var(--up);margin-left:auto}
+.va-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+.va-out,.va-res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.va-out small,.va-res small{flex-basis:100%}
+.va-big{font-size:24px;color:var(--up)}.va-big.down,.down{color:var(--down)}.up{color:var(--up)}
+.va-tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:12px 0}
+.va-node{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;opacity:.62}
+.va-node.rec,.va-node.on{opacity:1}.va-node.rec{border-color:#4a3c1e}.va-node.on{border-color:var(--gold)}
+.va-nh{display:flex;align-items:center;gap:6px;cursor:pointer;flex-wrap:wrap}.va-nh .ex-i{margin-right:0}
+.va-nh input,.va-chk input,.va-box .ex-chk input{min-width:0;width:18px;height:18px;accent-color:var(--gold)}
+.va-gate,.va-rec{font-size:12px;border-radius:99px;padding:1px 8px;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.va-gate.warn{color:var(--down)}.va-rec{background:#241f14;color:var(--gold2);margin-left:auto}
+.va-nt{margin:6px 0;padding-left:18px;font-size:14px;color:var(--muted)}.va-nt li{margin:2px 0}
+.va-node .ex-seg{margin-top:4px}.va-node .ex-seg button,.va-box .ex-seg button{font-size:13px;padding:5px 9px}
+.va-box .ex-seg .ex-i{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
+.va-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0;padding:0;list-style:none;counter-reset:va}
+.va-flow>*{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.va-flow b{color:var(--gold2)}.va-flow small{display:block;color:var(--muted);margin-top:4px;font-size:14px}
+.va-seq>li{counter-increment:va}.va-seq>li>b::before{content:counter(va) "　"}
+.va-h3{margin:22px 0 4px;font-size:17px}
+.va-rules{list-style:none;padding:0;margin:12px 0}.va-rules li{display:flex;gap:6px;align-items:flex-start;margin:8px 0}.va-rules .ex-i{flex:none;vertical-align:0}
+.va-chip{display:inline-flex;align-items:center;padding:5px 12px 5px 7px}.va-chip .ex-i{margin-right:5px}
+.va-rn{font-size:19px;color:var(--gold2)}
+.va-dev{border-top:1px solid var(--line);padding:8px 0}.va-dev .va-row{margin:0 0 2px}
+.va-drops{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px}
+.va-pr{color:var(--gold2);white-space:nowrap}.va-rt{white-space:nowrap}.va-pr .ex-i,.va-rt .ex-i{margin-right:4px}
+.va-loot{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.va-loot .va-grow>small{display:block}.va-loot .va-row{margin:0}.va-loot .ex-i{flex:none;margin:0}
+.va-loot.best{box-shadow:inset 3px 0 0 var(--gold);padding-left:10px}
+.va-use{font-size:14px;color:var(--text)}
+.va-chk{display:flex;align-items:center;gap:6px;margin:8px 0}.va-chk .ex-i{margin:0}
+.va-bar{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:5px;max-width:320px}.va-bar i{display:block;height:100%;background:var(--gold)}
+.va-mod h3{margin:0 0 8px}
+@media(max-width:480px){.va-steps button{font-size:12.5px;padding:8px 0}.va-steps .ex-i{display:block;margin:0 auto 2px}.va-box{padding:10px 12px}
+.va-loot{flex-wrap:wrap}.va-loot>.va-pr{margin-left:40px}.va-big{font-size:21px}}

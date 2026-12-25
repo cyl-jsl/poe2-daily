@@ -3,7 +3,7 @@
 注意：這是「掉落物值多少」，不是每小時收益；掉率與刷法不在資料裡。一般碑牌（非傳奇）poe.ninja 沒有價格。
 """
 MECH = {  # poe.ninja 類別 → (機制名稱, 碑牌英文關鍵字)
-    "Ritual": ("儀式", "Ritual"), "Delirium": ("譫妄", "Delirium"), "Breach": ("裂痕", "Breach"),
+    "Ritual": ("祭祀", "Ritual"), "Delirium": ("譫妄", "Delirium"), "Breach": ("裂痕", "Breach"),
     "Abyss": ("深淵", "Abyss"), "Expedition": ("探險", "Expedition"), "Essences": ("精髓", None),
     "Verisium": ("維里西姆", None),
 }

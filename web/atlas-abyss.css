@@ -1,0 +1,39 @@
+/* 深淵玩法頁 */
+.ab-steps{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:64px;z-index:4}
+.ab-steps button{flex:1;min-width:0;background:none;border:0;border-radius:10px;color:var(--muted);font:inherit;font-size:15px;padding:10px 2px;cursor:pointer;white-space:nowrap}
+.ab-steps button.on{background:#241f14;color:var(--gold2);font-weight:700}.ab-steps button:hover{color:var(--text)}
+.ab-steps .ex-i{width:24px;height:24px;vertical-align:-6px;margin-right:4px}
+.ab-pane{margin:18px 0}.ab-pane[hidden]{display:none}
+.ab-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0}.ab-grow{flex:1;min-width:0}
+.ab-pts{margin-left:auto;color:var(--gold2)}.ab-verdict{color:var(--up);margin-left:auto}.ab-verdict.down{color:var(--down)}
+.ab-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}.ab-box p{margin:8px 0}
+.ab-fac{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 0;border-top:1px solid var(--line)}
+.ab-fac>b{min-width:72px}.ab-fac.best>b{color:var(--gold2)}.ab-fac.best{box-shadow:inset 3px 0 0 var(--gold);padding-left:10px}
+.ab-tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:12px 0}
+.ab-node{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;opacity:.62}
+.ab-node.rec,.ab-node.on{opacity:1}.ab-node.rec{border-color:#4a3c1e}.ab-node.on{border-color:var(--gold)}
+.ab-nh{display:flex;align-items:center;gap:6px;cursor:pointer;flex-wrap:wrap}.ab-nh .ex-i{margin-right:0}
+.ab-nh input{min-width:0;width:18px;height:18px;accent-color:var(--gold)}
+.ab-gate,.ab-rec,.ab-kind{font-size:12px;border-radius:99px;padding:1px 8px;background:var(--panel2);color:var(--muted)}
+.ab-rec{background:#241f14;color:var(--gold2);margin-left:auto}.ab-kind.l{background:#241f14;color:var(--gold2)}
+.ab-nt{margin:6px 0;padding-left:18px;font-size:14px;color:var(--muted)}.ab-nt li{margin:2px 0}
+.ab-node .ex-seg{margin-top:4px}.ab-node .ex-seg button{font-size:13px;padding:5px 9px}
+.ab-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0;padding:0;list-style:none;counter-reset:ab}
+.ab-flow>*{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ab-flow b{color:var(--gold2)}.ab-flow small{display:block;color:var(--muted);margin-top:4px;font-size:14px}
+.ab-seq>li{counter-increment:ab}.ab-seq>li>b::before{content:counter(ab) "　"}
+.ab-h3{margin:22px 0 4px;font-size:17px}
+.cx-chip.ab-lich{border-color:#4a3c1e;color:var(--gold2)}
+.ab-mmn{font-size:19px;color:var(--gold2)}.ab-do{color:var(--text)}.ab-do b{color:var(--up)}
+.ab-drops{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}.ab-om{white-space:nowrap}
+.ab-rules{list-style:none;padding:0;margin:12px 0}.ab-rules li{display:flex;gap:6px;align-items:flex-start;margin:8px 0}.ab-rules .ex-i{flex:none;vertical-align:0}
+.ab-loot{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.ab-loot small{margin-left:8px}
+.ab-loot .ab-grow small{display:inline-block}.ab-pr{color:var(--gold2);white-space:nowrap}
+.ab-bones{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 16px;align-items:stretch}
+.ab-th,.ab-bh{display:flex;flex-direction:column;justify-content:center;font-size:14px}.ab-th{text-align:center}
+.ab-cell{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:14px;text-align:center}
+.ab-cell .ex-i{margin:0;width:34px;height:34px}.ab-cell.best{border-color:var(--gold)}.ab-cell.best b{color:var(--gold2)}
+#abHit select{max-width:100%;min-width:0;padding:7px 8px;font-size:14px}#abHit .ex-chk{margin:8px 0}
+.ab-hit{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.ab-big{font-size:28px;color:var(--up)}.ab-mod h3{margin:0 0 8px}.down{color:var(--down)}.up{color:var(--up)}
+@media(max-width:480px){.ab-steps button{font-size:13px;padding:9px 0}.ab-steps .ex-i{display:block;margin:0 auto 2px}.ab-bh small,.ab-th small{font-size:11px}.ab-box{padding:10px 12px}.ab-loot .ab-grow small{display:block;margin-left:0}}

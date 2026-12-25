@@ -28,7 +28,7 @@ UA = "poe2-daily-report/0.1"
 TYPES = [
     ("Currency", "通貨"), ("Fragments", "碎片"), ("Runes", "符文"),
     ("SoulCores", "靈核"), ("Idols", "雕像"), ("Essences", "精華"),
-    ("Ritual", "儀式"), ("Delirium", "譫妄"), ("Breach", "裂痕"),
+    ("Ritual", "祭祀"), ("Delirium", "譫妄"), ("Breach", "裂痕"),
     ("Abyss", "深淵"), ("Expedition", "探險"), ("Verisium", "維里西姆"),
     ("UncutGems", "未切割寶石"), ("LineageSupportGems", "傳承輔助寶石"),
 ]
