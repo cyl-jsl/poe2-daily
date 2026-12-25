@@ -48,18 +48,18 @@ def mech_html(mech, tabs, xd):
             f"<div class='bars'>{bars}</div>" + (f"<h3>傳奇碑牌</h3><div class='chips'>{trow}</div>" if tabs else "") + "</section>")
 
 
-def streamers_html(st, mine_tw="潛伏者"):
+def streamers_html(st):
     if not st:
         return ""
     chips = "".join(f"<span class='chip'>{E(tw)} <small class='muted'>{'職業' if k == 'class' else '技能'}×{n}</small></span>"
                     for (tw, k), n in st["top"])
     rows = "".join(
-        f"<tr{' class=me' if any(t == mine_tw for t, _ in v['tags']) else ''}><td>{E(v['date'])}</td><td>{E(v['ch'])}"
+        f"<tr><td>{E(v['date'])}</td><td>{E(v['ch'])}"
         f" <small class='muted'>{E(v['region'])}</small></td><td><a href='{E(v['url'])}'>{E(v['title'])}</a></td>"
         f"<td>{E('、'.join(sorted({t for t, _ in v['tags']})))}</td></tr>" for v in st["videos"])
     return ("<section id='streamers'><h2>實況主最近在玩什麼</h2>"
             f"<p class='note'>追蹤 {st['channels']} 個國內外頻道的 YouTube 公開 RSS（streamers.json 可增減），最近 {st['days']} 天的 PoE2 影片；"
-            "從標題辨識升華職業與技能，標題沒寫的辨識不到。提到潛伏者的會標亮。</p>"
+            "從標題辨識升華職業與技能，標題沒寫的辨識不到。</p>"
             f"<div class='chips'>{chips}</div><div class='tbl'><table><thead><tr><th>日期</th><th>頻道</th><th>影片</th>"
             f"<th>辨識到</th></tr></thead><tbody>{rows}</tbody></table></div></section>")
 

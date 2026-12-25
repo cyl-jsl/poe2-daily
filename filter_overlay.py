@@ -40,7 +40,7 @@ def q(names):
     return " ".join('"' + n.replace('"', "") + '"' for n in sorted(names))
 
 
-def build_overlay(rows, today, league, t2_div, watch_names, valid_names, unique_rules="", base_rules=""):
+def build_overlay(rows, today, league, t2_div, watch_names, valid_names, unique_rules=""):
     tiers = {name: [] for name, _, _ in TIERS}
     gems = {name: [] for name, _, _ in TIERS}
     watch = []
@@ -84,8 +84,6 @@ def build_overlay(rows, today, league, t2_div, watch_names, valid_names, unique_
     if unique_rules:
         out += [unique_rules]
     out += ["# Jin 每日行情疊加規則結束", "#" + "=" * 100, ""]
-    if base_rules:
-        out += [base_rules]
     summary = {name: len(tiers[name]) + len(gems[name]) for name, _, _ in TIERS}
     summary["關注清單"] = len(watch)
     return "\n".join(out), summary, tiers
@@ -139,15 +137,3 @@ def build_unique_rules(uniques, valid_names, sure_t0=20.0, sure_t1=2.0, maybe_di
     summary = {"t0": sorted(t0, key=lambda i: -i["lo"]), "t1": sorted(t1, key=lambda i: -i["lo"]),
                "maybe": sorted(maybe, key=lambda i: -i["hi"])}
     return "\n".join(out), summary
-
-
-BASES_START, BASES_END = "# Jin-Bases-Start", "# Jin-Bases-End"
-MY_BASE_STYLE = ["SetFontSize 34", "SetBorderColor 200 120 40 200", "PlayAlertSound 12 60", "MinimapIcon 2 Orange Kite"]
-
-
-def build_base_rules(names, min_ilvl=75):
-    """你的構築用得到的稀有基底：小聲提示（apply_filter 會把它移到 NeverSink 隱藏稀有裝之前）。"""
-    if not names:
-        return ""
-    return "\n".join([BASES_START, "Show # Jin my build bases (quiet)", "\tRarity Rare", f"\tItemLevel >= {min_ilvl}",
-                      f"\tBaseType == {q(names)}"] + ["\t" + s for s in MY_BASE_STYLE] + [BASES_END, ""])

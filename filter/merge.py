@@ -8,21 +8,28 @@ RARE_HIDE = "# [[1700]] Hide Layer 2 - Rare Gear"
 GEAR = '"Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"'  # 武器、防具、首飾；不含藥劑和護符
 
 
-def place_bases(overlay, base, game_bases=frozenset()):
-    """「你的構築基底」小聲規則：從疊加規則拿出來，插在 NeverSink 隱藏稀有裝那段之前，
-    這樣 NeverSink 本來就會標亮的好基底照它的樣式，只有本來要藏的才用小聲提示。"""
+MY_BASE_STYLE = ["SetFontSize 34", "SetBorderColor 200 120 40 200", "PlayAlertSound 12 60", "MinimapIcon 2 Orange Kite"]
+
+
+def drop_shared_bases(overlay):
+    """舊版的公開行情規則夾帶了作者自己的構築基底，拿掉；基底只看使用者自己的設定。"""
     a, b = overlay.find("# Jin-Bases-Start"), overlay.find("# Jin-Bases-End")
-    if a < 0 or b < 0:
-        return overlay, base
-    block = overlay[a:b + len("# Jin-Bases-End")]
-    overlay = overlay[:a] + overlay[b + len("# Jin-Bases-End"):]
+    return overlay if a < 0 or b < 0 else overlay[:a] + overlay[b + len("# Jin-Bases-End"):]
+
+
+def place_bases(base, names, min_ilvl=75, game_bases=frozenset()):
+    """「你的構築基底」小聲規則：插在 NeverSink 隱藏稀有裝那段之前，
+    這樣 NeverSink 本來就會標亮的好基底照它的樣式，只有本來要藏的才用小聲提示。回傳 (基底, 不認得的名稱)。"""
+    if not names:
+        return base, []
+    block = "\n".join(["Show # my build bases (quiet)", "\tRarity Rare", f"\tItemLevel >= {min_ilvl}",
+                       "\tBaseType == " + " ".join(f'"{n}"' for n in sorted(names)), *("\t" + s for s in MY_BASE_STYLE)])
     k = base.find("=\n" + RARE_HIDE)
     if k < 0:
-        return overlay, base
+        raise ValueError("基底過濾器找不到構築基底規則的插入位置")
     k = base.rfind("#=====", 0, k)
-    rules, _ = keep_known(block, base, game_bases)
-    rules = "\n".join(l for l in rules.split("\n") if not l.startswith("# Jin-Bases"))
-    return overlay, base[:k] + ascii_comments(rules).strip() + "\n\n" + base[k:]
+    rules, dropped = keep_known(block, base, game_bases)
+    return base[:k] + (rules.strip() + "\n\n" if rules.strip() else "") + base[k:], dropped
 
 
 def hide_rule(title, *conds):
@@ -43,7 +50,7 @@ def hide_gear(base, white=True, socketless_magic=True):
     if k < 0:
         raise ValueError("基底過濾器找不到隱藏規則的插入位置")
     k = base.rfind("#=====", 0, k)
-    title = "# Jin custom: hide all Normal (white) gear + Magic gear with 0 sockets (flasks/charms not hidden)\n\n"
+    title = "# custom: hide all Normal (white) gear + Magic gear with 0 sockets (flasks/charms not hidden)\n\n"
     return base[:k] + title + rules + base[k:]
 
 
@@ -63,7 +70,7 @@ def trim_maps(base, magic=False, rare_tier=0, jewellery_tier=0, skill_gem=0):
         rules += hide("magic gear", "AlwaysShow False", "Rarity Magic", f"Class == {GEAR}")
     if rare_tier > 1:
         # 構築底材的小聲提示原本在很後面，要搬到隱藏規則之前才不會被一起藏掉
-        m = re.search(r"^Show # Jin my build bases.*\n(?:\t.*\n)+\n?", base, re.M)
+        m = re.search(r"^Show # my build bases.*\n(?:\t.*\n)+\n?", base, re.M)
         if m:
             base = base[:m.start()] + base[m.end():]
             rules += m.group().rstrip("\n").replace("\tRarity Rare", f"\tRarity Rare\n\tUnidentifiedItemTier < {rare_tier}", 1) + "\n\n"
@@ -77,7 +84,7 @@ def trim_maps(base, magic=False, rare_tier=0, jewellery_tier=0, skill_gem=0):
     if k < 0:
         raise ValueError("基底過濾器找不到地圖精簡規則的插入位置")
     k = base.rfind("#=====", 0, k)
-    return base[:k] + "# Jin custom: trim drops in maps\n\n" + rules + base[k:]
+    return base[:k] + "# custom: trim drops in maps\n\n" + rules + base[k:]
 
 
 PLAIN = re.compile(r"^\t(Rarity|Class|BaseType|AreaLevel|SetFontSize|SetTextColor|SetBorderColor|"
@@ -201,11 +208,13 @@ def ascii_comments(text):
     return "\n".join(fix(l) for l in text.split("\n"))
 
 
-def merge(overlay, base, white=True, socketless_magic=True, game_bases=frozenset(), maps=None):
+def merge(overlay, base, white=True, socketless_magic=True, game_bases=frozenset(), maps=None,
+          my_bases=(), my_bases_ilvl=75):
     """回傳 (疊加規則, 基底, 摘要)。overlay 可以是空字串（不套行情）。"""
     base = hide_gear(base, white, socketless_magic)
-    overlay, base = place_bases(overlay, base, game_bases)
+    overlay = drop_shared_bases(overlay)
+    base, unknown = place_bases(base, my_bases, my_bases_ilvl, game_bases)
     base = trim_maps(base, **(maps or {}))
     overlay, dropped = keep_known(overlay, base, game_bases)
     overlay, same = drop_downgrades(overlay, base)
-    return ascii_comments(overlay), base, {"dropped": dropped, "same": same}
+    return ascii_comments(overlay), base, {"dropped": unknown + dropped, "same": same}

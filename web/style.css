@@ -122,3 +122,42 @@ section h3{font-weight:500;font-size:15px;margin:14px 0 6px;color:var(--muted,#9
 @media(max-width:700px){.brand{white-space:nowrap}nav{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}nav a{white-space:nowrap}}
 #composer{scroll-margin-top:110px}
 .cx-tmp{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0}#cxToast.on{user-select:text;pointer-events:auto}
+/* 輿圖玩法 */
+.crumb{display:flex;gap:8px;align-items:center;margin-top:28px;font-size:14px;color:var(--muted)}.crumb a{padding:0;color:var(--gold2)}.crumb a:hover{background:none}.crumb b{color:var(--text);font-weight:500}
+.brand{white-space:nowrap}.crumb+.atl-hero{padding-top:0;margin-top:16px}.atl-hero{padding-bottom:0}
+.atl td{vertical-align:top;min-width:96px}.atl td:first-child{min-width:64px}.atl-b{margin-top:5px}.atl-n{color:var(--gold2);font-size:17px}
+.isl td:first-child{min-width:124px}.cat.hot{background:#241f14;color:var(--gold2)}
+.tips{margin:12px 0;padding-left:20px}.tips li,.card li{margin:5px 0}.card ul{margin:10px 0 0;padding-left:18px;font-size:14px}
+.note.src{margin:12px 0 0}.card h3{margin-top:0;color:var(--gold2);font-size:17px}
+.atl-link:hover{border-color:var(--gold);text-decoration:none}
+@media(max-width:480px){.rxs{grid-template-columns:minmax(0,1fr)}}
+.ex-h{font-size:26px;margin:10px 0 14px}
+.ex-steps{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:64px;z-index:4}
+.ex-steps button{flex:1;background:none;border:0;border-radius:10px;color:var(--muted);font:inherit;font-size:16px;padding:11px 6px;cursor:pointer}
+.ex-steps button.on{background:#241f14;color:var(--gold2);font-weight:700}.ex-steps button:hover{color:var(--text)}
+.ex-pane{margin:18px 0}.ex-pane[hidden]{display:none}
+.ex-seg{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.ex-seg button{background:none;border:0;border-radius:7px;color:var(--muted);font:inherit;font-size:14px;padding:6px 12px;cursor:pointer}
+.ex-seg button.on{background:#241f14;color:var(--gold2)}.ex-seg.big{display:flex;margin-bottom:14px}.ex-seg.big button{flex:1;font-size:16px;padding:10px}
+.ex-row{display:flex;align-items:center;gap:10px;margin:8px 0}.ex-row input[type=range]{flex:1;min-width:0;padding:0}.ex-row b{min-width:34px;text-align:right}
+.cx-chip.sel{background:#241f14;border-color:var(--gold);color:var(--gold2)}
+.ex-res{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ex-v{display:inline-block;font-size:24px;font-weight:700;border-radius:10px;padding:4px 18px}
+.ex-v.go{background:#16301f;color:var(--up)}.ex-v.ok{background:#3a2a10;color:var(--warn)}.ex-v.no{background:#3a1b18;color:var(--down)}
+.ex-order{margin:6px 0;padding-left:24px}.ex-order li{margin:6px 0}.ex-order li>*{margin-right:8px}
+.ex-more{margin:22px 0}.ex-more .tbl{margin-top:12px}
+.ex-mod h3{margin:0 0 8px}.ex-mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.ex-mrow label,.ex-chk{display:flex;align-items:center;gap:8px;flex:1;min-width:130px;cursor:pointer}.ex-mrow.bad label{color:var(--down)}
+.ex-mrow input[type=checkbox],.ex-chk input{min-width:0;width:18px;height:18px;accent-color:var(--gold)}
+.ex-out{display:block;margin:12px 0;padding:8px 10px;color:var(--gold2);word-break:break-all;font-size:14px}
+.ex-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}@media(max-width:900px){.ex-grid{grid-template-columns:minmax(0,1fr)}}
+.ex-cv canvas{width:100%;height:auto;display:block;border:1px solid #3a3120;border-radius:14px;cursor:crosshair;touch-action:none;box-shadow:0 10px 40px #0008,inset 0 0 0 1px #0006}.ex-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;box-shadow:0 0 8px currentColor}#exTools button{font-size:15px;padding:8px 14px}#exTools button.on{box-shadow:inset 0 0 0 1px #4a3c1e}
+.ex-set,.ex-ed{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}.ex-ed h3{margin:0}.ex-chk{margin:8px 0}
+#exPlan h3{color:var(--gold2);margin:4px 0}.ex-ed select{padding:5px 8px;font-size:14px}
+.ex-i{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:6px;filter:drop-shadow(0 1px 2px #000a)}.ex-i.lg{width:30px;height:30px;vertical-align:-8px}
+.ex-steps button .ex-i{width:26px;height:26px;vertical-align:-7px}#exTools button{display:inline-flex;align-items:center}#exTools .ex-i{width:24px;height:24px;margin-right:6px}
+.ex-rune{display:inline-flex;align-items:center;padding:4px 10px 4px 5px}.ex-rune .ex-i{margin-right:4px}.ex-rune.no{color:var(--down)}
+.ex-others{margin:8px 0}.ex-others summary{cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:8px}
+.ex-tips{list-style:none;padding-left:0}.ex-tips li{display:flex;gap:4px;align-items:flex-start;margin:8px 0}.ex-tips .ex-i{flex:none;width:26px;height:26px;vertical-align:0}
+.ex-order li .ex-i{margin-right:4px}.ex-inh{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--muted);margin:8px 0}.ex-inh b{color:var(--gold2);margin-right:8px}

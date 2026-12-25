@@ -1,6 +1,6 @@
-"""合成過濾器用的可愛音效（非人聲、原創），輸出 jin-cute-*.wav 到指定資料夾。
+"""合成過濾器用的可愛音效（非人聲、原創），輸出 jin-cute-*.wav。
 
-用法：python -m sound.synth <輸出資料夾>（需要 numpy；平常更新過濾器用不到這支）
+用法：python -m sound.synth [輸出資料夾]（沒指定就放進遊戲的過濾器資料夾；需要 numpy；平常更新過濾器用不到這支）
 """
 import os
 import sys
@@ -223,6 +223,12 @@ def main(out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    main(sys.argv[1])
+    if len(sys.argv) > 1:
+        folder = sys.argv[1]
+    else:
+        from filter import game
+        folder = game.filter_dir()
+    if not os.path.isdir(folder):
+        sys.exit(f"找不到資料夾：{folder}\n請先開過一次遊戲，或自己指定資料夾：python -m sound.synth <資料夾>")
+    main(folder)
+    print(f"音效已放進：{folder}")

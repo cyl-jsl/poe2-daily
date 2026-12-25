@@ -1,20 +1,24 @@
 {
-  "_說明": "過濾器的個人設定。改完執行 python apply_filter.py 就會套用。",
+  "_說明": "公開的預設值，不偏向任何職業。要改成自己的，請複製成 profile/my.json 再改；有 my.json 就會優先用它。",
   "base": "NeverSink's filter 2 - 3-STRICT.filter",
-  "output": "Jin-Humber.filter",
+  "output": "Humber.filter",
 
   "_overlay_url": "每日行情規則的網址；改成 null 就只用 NeverSink 加音效，不套行情。",
   "overlay_url": "https://cyl-jsl.github.io/poe2-daily/overlay.filter",
 
-  "hide_white_gear": true,
-  "hide_socketless_magic_gear": true,
+  "hide_white_gear": false,
+  "hide_socketless_magic_gear": false,
   "mute_drop_sounds": true,
 
   "_maps": "只影響異界地圖（區域等級 65 以上）。tier 是未鑑定裝備的階級 1-5，低於這個數字就藏；填 0 就不藏。",
-  "maps_hide_magic_gear": true,
-  "maps_min_rare_tier": 4,
-  "maps_min_rare_jewellery_tier": 3,
-  "maps_hide_skill_gem_up_to": 18,
+  "maps_hide_magic_gear": false,
+  "maps_min_rare_tier": 0,
+  "maps_min_rare_jewellery_tier": 0,
+  "maps_hide_skill_gem_up_to": 0,
+
+  "_my_bases": "你的流派用得到的基底英文名稱。NeverSink 本來要藏的這些稀有裝，會改成小聲提示。空的就不提示。",
+  "my_bases": [],
+  "my_bases_min_item_level": 75,
 
   "_sounds": "[音檔, 音量 0-300]。音檔放在過濾器資料夾，也可以填遊戲內建提示音編號 1-16。刪掉某一項，就維持 NeverSink 原本的提示音。",
   "sounds": {

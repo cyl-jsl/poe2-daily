@@ -3,13 +3,15 @@ import datetime as dt
 import html
 import json
 import os
+import shutil
 
+import atlas_pages
 import regex_builder
 import site_extras
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#upgrades", "我的升級"), ("index.html#mech", "最賺機制"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("index.html#streamers", "實況主"), ("regex.html", "商人 regex"), ("valuer.html", "估價"), ("feedback.html", "回饋"),
+NAV = [("index.html", "今日行情"), ("index.html#mech", "最賺機制"), ("atlas.html", "輿圖玩法"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("index.html#streamers", "實況主"), ("regex.html", "商人 regex"), ("valuer.html", "估價"), ("feedback.html", "回饋"),
        ("system.html", "系統架構"), ("history.html", "歷史")]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -101,7 +103,7 @@ def index_html(ctx, cfg, updated):
     b.append(site_extras.mech_html(ctx.get("mech"), ctx.get("tablets", []), xd))
     w = pick(ctx["watch"])
     if w:
-        b.append("<section><h2>你的關注清單</h2><p class='note'>在 watchlist.json 增減。</p>" + table(w, xd) + "</section>")
+        b.append("<section><h2>關注清單</h2><p class='note'>在 watchlist.json 增減。</p>" + table(w, xd) + "</section>")
     b.append("<section><h2>最值錢 20 項</h2><p class='note'>地上看到一定要撿。標 ⚠ 的表示 poe.ninja 跟官方掛單差超過 2 倍，請以官方為準。</p>"
              + table(pick(ctx["top"]), xd) + "</section>")
     b.append("<section class='two'><div><h2>7 日漲最多</h2><p class='note'>相對神聖石計算；已排除官方掛單對不上的。</p>"
@@ -119,12 +121,12 @@ def index_html(ctx, cfg, updated):
                      f"<span class='muted'>{lo}｜{fs.get(name, 0)} 項</span></div><div class='chips'>{chips}{more}</div></div>")
     b.append("<section id='filter'><h2>今天的過濾器疊加規則</h2><p class='note'>只把今天值錢的物品升級，不隱藏任何東西；"
              "被官方驗證為「高估」的不升級。未切割寶石依等級另外判斷。</p>" + "".join(cards)
-             + "<div class='how'><b>怎麼用</b><ol><li>本機排程每天 8:45、登入時、每 3 小時自動合併成 <code>Jin-Humber.filter</code>。</li>"
-               "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Jin-Humber；更新後重新選一次就會套用。</li>"
+             + "<div class='how'><b>怎麼用</b><ol><li>第一次使用請照 <a href='https://github.com/cyl-jsl/poe2-daily#安裝給所有人'>安裝說明</a>，會產生 <code>Humber.filter</code>。</li>"
+               "<li>遊戲「選項 → 遊戲 → 物品過濾器」選 Humber；更新後重新選一次就會套用。</li>"
                "<li>只要規則檔：<a href='overlay.filter'>overlay.filter</a></li></ol></div></section>")
 
     b.append(uniques_html(ctx.get("uniques"), ctx["m"] if "m" in ctx else {}))
-    b.append(builds_html(ctx.get("builds"), cfg.get("my_class", "Infiltrator")))
+    b.append(builds_html(ctx.get("builds"), cfg.get("my_class")))
     b.append(site_extras.streamers_html(ctx.get("streamers")))
 
     cats = sorted({r["cat"] for r in rows})
@@ -191,7 +193,7 @@ VALUER_BODY = (
     "<section><div class='how'><b>稀有裝備怎麼判斷</b><ol>"
     "<li>看有沒有值錢的詞綴：跑速 ≥25%、技能等級 +2、生命 ≥100、高抗性、精魂、攻速、高額點傷等，各有權重。</li>"
     "<li>用 Ctrl+Alt+C 複製時，T1 詞綴另外加分。</li>"
-    "<li>分數高的標「值得查價」，再拿去交易網站查，或貼給 Claude 用 poe-market 查實際行情。"
+    "<li>分數高的標「值得查價」，再拿去交易網站查實際行情。"
     "這是粗略篩選，不是價格；它不認得某些構築專用的組合。</li></ol></div></section>"
     "<script>const XD={XD};</script><script src='valuer.js'></script>")
 
@@ -221,12 +223,15 @@ def publish(root, today, report_page, ctx, cfg):
         "valuer.js": open(os.path.join(here, "web", "valuer.js"), encoding="utf-8").read(),
         "valuer.html": page("估價", VALUER_BODY.replace("{XD}", str(ctx["ex_per_div"])), "估價", updated),
         "composer.js": open(os.path.join(here, "web", "composer.js"), encoding="utf-8").read(),
+        "expedition.js": open(os.path.join(here, "web", "expedition.js"), encoding="utf-8").read(),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
         "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),
         "feedback.html": page("回饋", site_extras.feedback_body(ctx.get("feedback")), "回饋", updated),
         "system.html": page("系統架構", site_system.body(ctx, cfg), "系統架構", updated),
     }
+    files.update({f: page(t, body, "輿圖玩法", updated) for f, t, body in atlas_pages.pages(ctx)})
     for name, text in files.items():
         open(os.path.join(site, name), "w", encoding="utf-8", newline="\n").write(text)
+    shutil.copytree(os.path.join(here, "web", "icons"), os.path.join(site, "icons"), dirs_exist_ok=True)
     open(os.path.join(site, "history.html"), "w", encoding="utf-8").write(history_html(site, updated))

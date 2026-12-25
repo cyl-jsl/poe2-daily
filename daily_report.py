@@ -266,7 +266,8 @@ def build(cfg):
             pick.append([label, f"{len(cat) - len(skip)} / {len(cat)}",
                          "、".join(r["tw"] for r in skip) or "（全部值得撿）",
                          "、".join(sus) or "-"])
-    S.insert(0, upgrades.section(upg, lambda d: fmt_price(d, ex_per_div)))
+    if upg["items"]:
+        S.insert(0, upgrades.section(upg, lambda d: fmt_price(d, ex_per_div)))
     mech = mechanics.rank(rows)
     if fb:
         S.append(feedback.section(fb))
@@ -307,10 +308,8 @@ def add_filter(cfg, today, S, ctx):
     ctx["uniques"] = usum
     ctx["tablets"] = mechanics.tablets(tablets, ctx["m"])
     S.insert(1, mechanics.section(ctx["mech"], ctx["tablets"], lambda d: fmt_price(d, ctx["ex_per_div"])))
-    bases = upgrades.load(ROOT).get("bases", {}).get("names", [])
     text, summary, tiers = filter_overlay.build_overlay(
-        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]), utext,
-        filter_overlay.build_base_rules(bases))
+        ctx["rows"], today, ctx["league"], t2_ex / ctx["ex_per_div"], watch, set(ctx["m"]), utext)
     site = os.path.join(ROOT, "docs")
     os.makedirs(site, exist_ok=True)
     open(os.path.join(site, "overlay.filter"), "w", encoding="utf-8", newline="\n").write(text)

@@ -27,7 +27,7 @@ LEVEL_BY_HEAD = [  # 沒有標籤的規則（每日行情疊加）與例外，�
     (re.compile(r"^Show # (Unique )?T0\b"), "jackpot"),
     (re.compile(r"^Show # (Unique )?T1\b"), "high"),
     (re.compile(r"^Show # (T2\b|Jin$)"), "today"),  # Jin = 關注清單
-    (re.compile(r"^Show # Jin my build bases"), "my_bases"),
+    (re.compile(r"^Show # my build bases"), "my_bases"),
 ]
 LEVEL_BY_ID = {6: "jackpot", 1: "high", 5: "map_high", 4: "map_low", 3: "unique_normal",
                2: "currency_c"}  # 不認得的標籤：依原本的提示音編號
@@ -76,7 +76,7 @@ def add_voices(text, sounds, have):
             # 魔鏡獨立一條，放在原本那條前面；樣式照抄
             rule = "\n".join(l for l in b.split("\n") if l.startswith("\t"))
             rule = re.sub(r"^\tBaseType.*$", '\tBaseType == "Mirror of Kalandra"', rule, flags=re.M)
-            out.append(voiced("Show # Jin voice: mirror\n" + rule + "\n", "mirror"))
+            out.append(voiced("Show # voice: mirror\n" + rule + "\n", "mirror"))
             mirror_done = True
         out.append(voiced(b))
     return "\n".join(out), count

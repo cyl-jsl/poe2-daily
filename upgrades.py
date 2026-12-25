@@ -1,4 +1,4 @@
-"""Jin 的下一件升級：每天查官方交易網站最低開價（upgrades.json）。"""
+"""個人升級目標（選用）：有 upgrades.json 才會每天查官方交易網站最低開價，沒有就整段不出現。"""
 import json
 import os
 

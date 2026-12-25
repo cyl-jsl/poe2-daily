@@ -1,3 +1,6 @@
 run.log
 __pycache__/
 apply.log
+# 個人設定，只留在自己電腦
+profile/my.json
+upgrades.json
