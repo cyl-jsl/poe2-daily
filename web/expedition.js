@@ -120,7 +120,8 @@
       if (!(name in on)) return;
       (bad ? avoid : want).push(pat.replace('{n}', () => atLeast(on[name], digits)));
     });
-    const parts = avoid.length ? [`"!${avoid.join('|')}"`] : [];
+    const base = {irr: '輻照'}[kind];  // 輻照碑牌的詞綴別種碑牌也有，先限定種類；探險碑牌的詞綴是專屬的，不加以免超過 50 字
+    const parts = (base && (want.length || avoid.length) ? [`"${base}"`] : []).concat(avoid.length ? [`"!${avoid.join('|')}"`] : []);
     if (want.length) parts.push(...(all ? want.map(w => `"${w}"`) : [`"${want.join('|')}"`]));
     return parts.join(' ');
   }

@@ -17,13 +17,14 @@ const DLCore = (() => {
     return out.length > 1 ? `(${out.join('|')})` : out[0];
   }
   // mods: [[名稱, 搜尋字, 預設, 位數, 是否避開]]；on: {名稱: 門檻或 true}；all: 全部都要有
-  function build(mods, on, all) {
+  function build(mods, on, all, base) {
     const want = [], avoid = [];
     mods.forEach(([name, pat, , digits, bad]) => {
       if (!(name in on)) return;
       (bad ? avoid : want).push(pat.replace('{n}', () => atLeast(on[name], digits)));
     });
     const parts = avoid.length ? [`"!${avoid.join('|')}"`] : [];
+    if (base && parts.length + want.length) parts.unshift(`"${base}"`);  // 通用詞綴每種碑牌都有，先限定種類
     if (want.length) parts.push(...(all ? want.map(w => `"${w}"`) : [`"${want.join('|')}"`]));
     return parts.join(' ');
   }
@@ -171,7 +172,7 @@ if (typeof document !== 'undefined') (() => {
     const st = state(kind), M = DL.mods[kind], card = el('div', 'card ex-mod');
     const out = el('code', 'ex-out'), len = el('span', 'muted'), allBtn = el('button', 'cp');
     const refresh = () => {
-      const rx = C.build(M, st.on, st.all);
+      const rx = C.build(M, st.on, st.all, kind === 'tab' ? '譫妄' : '');
       out.textContent = rx || '先勾選詞綴';
       len.textContent = rx ? `${rx.length} 字` : ''; len.className = rx.length > 50 ? 'down' : 'muted';
       if (rx.length > 50) len.textContent += '，太長，少選一個';
@@ -197,7 +198,7 @@ if (typeof document !== 'undefined') (() => {
       return r;
     });
     const act = el('div', 'cx-act');
-    act.append(el('button', 'cx-main', '複製', () => { const rx = C.build(M, st.on, st.all); if (rx) copy(rx); }), allBtn, len,
+    act.append(el('button', 'cx-main', '複製', () => { const rx = C.build(M, st.on, st.all, kind === 'tab' ? '譫妄' : ''); if (rx) copy(rx); }), allBtn, len,
       el('button', 'cx-link', '還原預設', () => { delete picks[`${scene}.${kind}`]; mods(); }));
     const h = el('h3', '', title); h.prepend(ico(icon, 'lg'));
     card.append(h, ...rows, out, act);
