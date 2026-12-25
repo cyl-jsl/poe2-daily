@@ -72,7 +72,7 @@ def page(title, body, active, updated):
                 + "".join(f"<a href='{h}'{' class=on' if t == active else ''}>{t}</a>" for h, t in items) + "</div></div>")
     return (f"<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'>"
             f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{E(title)}｜PoE2 每日行情</title><link rel='stylesheet' href='style.css'></head><body>"
+            f"<title>{E(title)}｜PoE2 每日行情</title><link rel='icon' type='image/svg+xml' href='icons/favicon.svg'><link rel='stylesheet' href='style.css'></head><body>"
             f"<header class='top'><div class='wrap bar'><a class='brand' href='index.html'>"
             f"<span class='gem'></span>PoE2 每日行情</a><input type='checkbox' id='nvT' class='nv-c' aria-label='開關選單'><label for='nvT' class='nv-b'>選單</label>"
             f"<nav>{nav}</nav></div></header>"
