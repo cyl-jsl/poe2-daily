@@ -3,15 +3,13 @@ import datetime as dt
 import html
 import json
 import os
-import shutil
 
-import atlas_pages
 import regex_builder
 import site_extras
 import site_system
 
 E = html.escape
-NAV = [("index.html", "今日行情"), ("index.html#mech", "最賺機制"), ("atlas.html", "輿圖玩法"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("index.html#streamers", "實況主"), ("regex.html", "商人 regex"), ("valuer.html", "估價"), ("feedback.html", "回饋"),
+NAV = [("index.html", "今日行情"), ("index.html#mech", "最賺機制"), ("index.html#items", "全部物品"), ("index.html#uniques", "傳奇裝"), ("index.html#filter", "過濾器"), ("index.html#builds", "熱門職業"), ("index.html#streamers", "實況主"), ("regex.html", "商人 regex"), ("valuer.html", "估價"), ("feedback.html", "回饋"),
        ("system.html", "系統架構"), ("history.html", "歷史")]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -223,15 +221,12 @@ def publish(root, today, report_page, ctx, cfg):
         "valuer.js": open(os.path.join(here, "web", "valuer.js"), encoding="utf-8").read(),
         "valuer.html": page("估價", VALUER_BODY.replace("{XD}", str(ctx["ex_per_div"])), "估價", updated),
         "composer.js": open(os.path.join(here, "web", "composer.js"), encoding="utf-8").read(),
-        "expedition.js": open(os.path.join(here, "web", "expedition.js"), encoding="utf-8").read(),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),
         "index.html": index_html(ctx, cfg, updated),
         "regex.html": page("商人 regex", regex_builder.page_body(ctx), "商人 regex", updated),
         "feedback.html": page("回饋", site_extras.feedback_body(ctx.get("feedback")), "回饋", updated),
         "system.html": page("系統架構", site_system.body(ctx, cfg), "系統架構", updated),
     }
-    files.update({f: page(t, body, "輿圖玩法", updated) for f, t, body in atlas_pages.pages(ctx)})
     for name, text in files.items():
         open(os.path.join(site, name), "w", encoding="utf-8", newline="\n").write(text)
-    shutil.copytree(os.path.join(here, "web", "icons"), os.path.join(site, "icons"), dirs_exist_ok=True)
     open(os.path.join(site, "history.html"), "w", encoding="utf-8").write(history_html(site, updated))
