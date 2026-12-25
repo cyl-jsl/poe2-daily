@@ -85,6 +85,57 @@ def term(text, tip):
     return f"<span class='tm' tabindex='0' data-tip='{E(tip)}'>{E(text)}</span>"
 
 
+# ── 巔峰頭目路線：每頁「30 秒看懂」下面的一行 ──
+# 代號: (步驟, 地點, 頭目, [專屬掉落英文名，有行情才顯示], 補充一句)；步驟是文字，或 (圖示, 中文, 英文) 會帶今天價格
+# 來源：PoE2DB 繁中輿圖頁的任務線、各頭目頁的社群掉落表；共通規則來自 poe2wiki Pinnacle encounter（2026-12-18）
+PINNACLE = {
+    "Expedition": (["頭目奧爾羅斯必掉", ("trisk-broken", "破碎三曲", "Shattered Triskelion"), "維里西姆鐵砧修復",
+                    ("trisk", "再鑄三曲", "The Triskelion Reforged")], "金司馬區廢墟找瑪寇魯", "異變體",
+                   ["Revered Starlit Ore", "Olroth's Conviction"], "探險的巔峰頭目不給輿圖天賦點。"),
+    "Ritual": ([("ritual/audience", "覲見國王", "An Audience with the King"), "打迷霧之王",
+                ("ritual/head", "國王首級", "Head of the King"), "無名之儀集 5 個部位"], "凱爾塔斯的雕像", "博德克",
+               ["Carved Majesty", "Mórrigan's Insight", "Carved Tenacity", "Carved Cunning", "Carved Mischief"], ""),
+    "Delirium": (["幻像異界掉", ("delirium/raven", "渡鴉之映", "Raven's Reflection")], "凋萎敗柳的鏡子", "湯馬祖",
+                 [], "必掉一件專屬傳奇（poe2wiki）。"),
+    "Breach": (["巢裔聚落中央頭目掉", ("breach/sac", "裂痕領主囊腫", "Breachlord Sac")], "看守者的修道院，創生之樹旁", "萬眾歸一．烈許",
+               ["Xesht's Reliquary Key"], ""),
+    "Abyss": (["深淵頭目掉", ("abyss/invite", "骷髏馬克的邀請", "Kulemak's Invitation")], "靈魂之井，跳下去", "骷髏馬克",
+              ["Tecrod's Revenge"], "前三次點牆上的雕像強化戒指、第四次歸還戒指，才會出完全體。"),
+    "Vaal": (["烽塔充能水晶", "蓋廟，把路接到皇家通道室"], "神廟內的密室", "阿茲里",
+             ["Atziri's Communion"], "神廟等級 75 以上才會出現皇家通道室。"),
+}
+PIN_RULE = ("第一次用任務給的鑰匙，可以無限復活；之後用可交易的鑰匙只有 2 次復活，怪物等級也更高。"
+            "多數巔峰頭目戰沒有經驗，死了也不扣。")
+PIN_POINTS = "每次擊殺給該玩法 3 點輿圖天賦。"
+
+
+def pinnacle(key, ctx):
+    """一行：鑰匙 → 地點 → 巔峰頭目 → 今天最貴的專屬掉落；點開才有規則。"""
+    if key not in PINNACLE:
+        return ""
+    from site_builder import price
+    steps, place, boss, drops, note = PINNACLE[key]
+    xd, by = ctx.get("ex_per_div") or 0, {r["en"]: r for r in ctx.get("rows", []) if r.get("div")}
+    cost = lambda en: f"<small>{price(by[en]['div'], xd)}</small>" if en in by and xd else ""
+    seg = [E(x) if isinstance(x, str) else f"<span class='pin-k'><img src='icons/{E(x[0])}.webp' alt=''>{E(x[1])}{cost(x[2])}</span>" for x in steps]
+    seg += [E(place), f"<strong>{E(boss)}</strong>"]
+    got = sorted((by[d] for d in drops if d in by), key=lambda r: -r["div"])
+    if got and xd:
+        seg.append(f"掉 {E(got[0]['tw'])}<small>{price(got[0]['div'], xd)}</small>")
+    more = "、".join(f"{E(r['tw'])}（{price(r['div'], xd)}）" for r in got[1:]) if xd else ""
+    body = (f"其他專屬掉落：{more}。" if more else "") + E(note) + E(PIN_RULE) + ("" if key == "Expedition" else PIN_POINTS)
+    return (f"<details class='pin'><summary><b>巔峰頭目</b>{'<i>→</i>'.join(seg)}</summary>"
+            f"<p>{body}<span class='note'>掉落表是 PoE2DB 的社群資料，掉率沒有公開。</span></p></details>")
+
+
+def _with_pinnacle(key, body, ctx):
+    """插在「30 秒看懂」後面；頁面沒有 30 秒看懂就不加。"""
+    i = body.find("id='q30'")
+    j = body.find("</script>", i) if i >= 0 else -1
+    line = pinnacle(key, ctx) if j >= 0 else ""
+    return body[:j + 9] + line + body[j + 9:] if line else body
+
+
 # ── 探險決策工具的資料（畫面在 web/expedition.js）──
 # 傳言：(傳言, 島, 一句話, 類型, 寶箱型分數, 符文型分數)；類型 x=探險島、b:頭目名=頭目島、u=其他
 # 分數 5 最優先、4 高、3 中、2 看需求、1 低、0 不掉物品；頭目島的分數改用今天的回本場數算
@@ -281,4 +332,4 @@ def index_body(ctx):
 
 def pages(ctx):
     """[(檔名, 標題, 內容)]，給 site_builder.publish 用。"""
-    return [("atlas.html", "輿圖玩法", index_body(ctx))] + [(f, f"{t}｜輿圖玩法", fn(ctx)) for f, t, fn, _d in GUIDES.values()]
+    return [("atlas.html", "輿圖玩法", index_body(ctx))] + [(f, f"{t}｜輿圖玩法", _with_pinnacle(k, fn(ctx), ctx)) for k, (f, t, fn, _d) in GUIDES.items()]

@@ -188,3 +188,8 @@ section h3{font-weight:500;font-size:15px;margin:14px 0 6px;color:var(--muted,#9
 .tm:hover::after,.tm:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:8;width:max-content;max-width:min(280px,80vw);background:#0b0c10;color:var(--text);border:1px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;line-height:1.5;white-space:normal;box-shadow:0 8px 24px #000b}
 .see{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border-left:3px solid var(--gold);background:#1a1810;border-radius:0 10px 10px 0;font-size:15px}.see b{color:var(--gold2);white-space:nowrap}
 @media(max-width:480px){.see{display:block}.see b{margin-right:8px}}
+.pin{margin:-6px 0 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;font-size:14px}
+.pin summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;list-style:none}.pin summary::-webkit-details-marker{display:none}
+.pin summary b{color:var(--gold2);margin-right:4px}.pin summary i{color:var(--muted);font-style:normal}.pin summary strong{color:#ff9d8a}
+.pin small{color:var(--muted);margin-left:4px}.pin-k{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.pin-k img{width:22px;height:22px;object-fit:contain}
+.pin p{margin:8px 0 2px;color:var(--muted);line-height:1.6}.pin p .note{display:block}
