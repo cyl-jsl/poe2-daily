@@ -1,4 +1,4 @@
-// 譫妄決策工具：天賦 → 開圖 → 迷霧 → 幻像異界 → 賣情感。資料（DL）由 atlas_delirium.py 產生。
+// 譫妄決策工具：碰到鏡子 → 撿到情感 → 開圖前 → 輿圖起霧 → 點天賦。資料（DL）由 atlas_delirium.py 產生。
 // 前半是純計算（DLCore，Node 測試也用），後半是畫面。
 const DLCore = (() => {
   const range = (a, first) => a === 9 ? '9' : a === 0 || (first && a === 1) ? '\\d' : `[${a}-9]`;
@@ -89,6 +89,7 @@ if (typeof document !== 'undefined') (() => {
   const money = d => C.money(d, DL.xd);
   const signed = d => (d >= 0 ? '+' : '−') + money(Math.abs(d));
   const unsure = () => el('span', 'dl-q', '未確認');
+  const tm = (text, tip) => { const s = el('span', 'tm', text); s.tabIndex = 0; s.dataset.tip = tip; return s; };   // 專有名詞，同 atlas_pages.term
 
   let timer;
   function toast(text, ms = 2000) {
@@ -121,7 +122,7 @@ if (typeof document !== 'undefined') (() => {
 
   // ── 分頁 ──
   const panes = [...document.querySelectorAll('.dl-pane')], tabs = [...document.querySelectorAll('.dl-steps button')];
-  const TAB_ICO = { 1: 'book', 2: 'tablet', 3: 'mirror', 4: 'simulacrum', 5: 'isolation' };
+  const TAB_ICO = { fog: 'mirror', loot: 'isolation', open: 'tablet', sim: 'simulacrum', tree: 'book' };
   function show(s) {
     panes.forEach(p => { p.hidden = p.dataset.p !== s; });
     tabs.forEach(b => { b.classList.toggle('on', b.dataset.s === s); b.setAttribute('aria-selected', b.dataset.s === s); });
@@ -129,7 +130,7 @@ if (typeof document !== 'undefined') (() => {
   }
   tabs.forEach(b => { b.prepend(ico(TAB_ICO[b.dataset.s])); b.setAttribute('role', 'tab'); b.onclick = () => show(b.dataset.s); });
 
-  // ── ① 天賦 ──
+  // ── 天賦 ──
   let ngoal = saved.ngoal || 's';
   const got = new Set(saved.nodes || []);
   function nodes() {
@@ -154,7 +155,7 @@ if (typeof document !== 'undefined') (() => {
   }
   seg($('dlNodeGoal'), DL.ngoals.map(g => [g.k, g.t, g.i]), () => ngoal, v => { ngoal = v; saved.ngoal = v; save(); nodes(); });
 
-  // ── ② 開圖：搜尋字串 ──
+  // ── 開圖：搜尋字串 ──
   let scene = saved.scene || 0;
   const picks = saved.picks || {};
   function state(kind) {
@@ -206,7 +207,7 @@ if (typeof document !== 'undefined') (() => {
   function mods() { $('dlMods').replaceChildren(modCard('ws', '換界石', '../waystone'), modCard('tab', '譫妄碑牌', 'tablet')); }
   seg($('dlScen'), DL.scen.map((s, i) => [i, s.name]), () => scene, v => { scene = v; saved.scene = v; save(); mods(); });
 
-  // ── ② 開圖：滴注 ──
+  // ── 開圖：滴注 ──
   const ALL = [...DL.emo, ...DL.pot].map(e => ({ ...e, p: e.p ? e.p.d : null }));
   const byK = Object.fromEntries(ALL.map(e => [e.k, e]));
   const priced = ALL.some(e => e.p != null);
@@ -248,7 +249,7 @@ if (typeof document !== 'undefined') (() => {
   if (priced && DL.xd) stepper($('dlBudget'), () => budget, v => { budget = v; saved.budget = v; suggest(); }, 5, 0, 99999, '每張圖預算');
   else { $('dlBudget').parentElement.hidden = true; }
 
-  // ── ③ 迷霧 ──
+  // ── 迷霧 ──
   const RULES = [['mirror', '碰鏡子後沿迷霧流動的方向走，一定會到頭目'], ['boss', '頭目固定是 100% 譫妄'],
     ['decanter', '離開迷霧超過 4 秒就結束'], ['splinter', '斷片在打怪當下直接掉，不用等結束']];
   $('dlRules').replaceChildren(...RULES.map(([i, t]) => withIco('span', 'dl-rule', i, t)));
@@ -281,7 +282,7 @@ if (typeof document !== 'undefined') (() => {
     out();
   }
 
-  // ── ④ 幻像異界 ──
+  // ── 幻像異界 ──
   const sim = DL.sim ? DL.sim.d : null, spl = DL.spl ? DL.spl.d : null;
   { const h = $('dlFogH'); h.textContent = '輿圖迷霧到幾 % 了'; h.prepend(ico('mirror', 'lg')); }
   const FOG = [
@@ -327,7 +328,7 @@ if (typeof document !== 'undefined') (() => {
     out.append(ul);
   }
 
-  // ── ⑤ 賣情感 ──
+  // ── 賣情感 ──
   function sell() {
     const box = $('dlSell');
     if (!priced) return box.replaceChildren(el('p', 'note', '今天沒有情感的價格。'));
@@ -361,7 +362,7 @@ if (typeof document !== 'undefined') (() => {
       tr.append(cell(ico(e.k, 'lg'), el('b', '', '遠古' + e.tw)), cell(money(e.a.d)), cell(chg(e.a.c)));
       return tr;
     });
-    const hint = el('p', 'note'); hint.append('3 個同種在重鑄台合成下一階 ', unsure(), '；多賺超過 5% 才建議合成，後面是合成後比直接賣 3 個多的金額。');
+    const hint = el('p', 'note'); hint.append('3 個同種在', tm('重鑄台', '把 3 個同種物品換成 1 個的工作台'), '合成下一階 ', unsure(), '；多賺超過 5% 才建議合成，後面是合成後比直接賣 3 個多的金額。');
     const kids = [hint, tbl(['情感', '今天', '7 日', '怎麼處理'], [...rows, ...pot])];
     if (anc.length) { const d = el('details', 'ex-more'); d.append(el('summary', '', '遠古情感（時迭珠寶用，直接賣）'), tbl(['情感', '今天', '7 日'], anc)); kids.push(d); }
     box.replaceChildren(...kids);
@@ -369,5 +370,5 @@ if (typeof document !== 'undefined') (() => {
 
   nodes(); mods(); shards(); time(); fog(); splinter(); sell();
   if (saved.slots && saved.slots.length) instil(); else suggest();
-  show(['1', '2', '3', '4', '5'].includes(saved.step) ? saved.step : '1');
+  show(saved.step in TAB_ICO ? saved.step : tabs[0].dataset.s);
 })();

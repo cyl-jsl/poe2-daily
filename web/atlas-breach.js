@@ -1,4 +1,4 @@
-// 裂痕決策工具：① 天賦 ② 開圖 ③ 圖內 ④ 創生之樹 ⑤ 品質與頭目。資料（BR）由 atlas_breach.py 產生。
+// 裂痕決策工具：踩到裂痕 → 進到巢穴 → 回創生之樹 → 做戒指打王 → 開圖之前 → 點天賦。資料（BR）由 atlas_breach.py 產生。
 (() => {
   const $ = id => document.getElementById(id);
   function el(tag, cls, text, on) {
@@ -52,10 +52,31 @@
   function show(s) {
     panes.forEach(p => { p.hidden = p.dataset.p !== s; });
     tabs.forEach(b => { b.classList.toggle('on', b.dataset.s === s); b.setAttribute('aria-selected', b.dataset.s === s); });
-    saved.step = s; save();
-    if (s === '2') open2(); if (s === '4') genesis();
+    saved.tab = s; save();
+    if (s === 'open') open2(); if (s === 'gen') genesis();
+    markTerms(panes.find(p => p.dataset.p === s));
   }
-  tabs.forEach(b => { b.prepend(ico({ 1: 'book', 2: 'tablet', 3: 'hand', 4: 'tree', 5: 'ring' }[b.dataset.s])); b.onclick = () => show(b.dataset.s); });
+  tabs.forEach(b => { b.onclick = () => show(b.dataset.s); });
+  // 專有名詞：每個分頁裡第一次出現時加上虛線，點一下或滑過看一句說明
+  const TERM = new RegExp(Object.keys(BR.terms).sort((a, b) => b.length - a.length).join('|'));
+  function markTerms(root) {
+    if (!root) return;
+    const used = new Set([...root.querySelectorAll('.tm')].map(e => e.textContent));
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest('.tm,button,select,code,svg,label,input') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(n => {
+      for (let m; (m = TERM.exec(n.data));) {
+        const rest = n.splitText(m.index + m[0].length);
+        if (!used.has(m[0])) {
+          used.add(m[0]);
+          const hit = n.splitText(m.index), t = el('span', 'tm', m[0]);
+          t.tabIndex = 0; t.dataset.tip = BR.terms[m[0]]; t.onclick = e => e.stopPropagation(); hit.replaceWith(t);
+        }
+        n = rest;
+      }
+    });
+  }
 
   // ── ① 天賦 ──
   const node = Object.fromEntries(BR.tree.map(n => [n.id, n])), parent = {}, kids = {};
@@ -210,7 +231,7 @@
   }
 
   // ── ③ 圖內 ──
-  let mode = saved.mode || 'unstable', hp = 'ok';
+  let hp = 'ok';
   const offered = new Set();
   const RANK = { ok: ['loot', 'dmg', 'safe', 'hard'], low: ['safe', 'dmg', 'loot', 'hard'] };
   const KIND = { safe: '保命', dmg: '清怪', loot: '加獎勵', hard: '只變難' };
@@ -220,9 +241,9 @@
     const use = list.filter(s => s[2] !== 'hard' && !(state === 'low' && risky(s))).sort((a, b) => RANK[state].indexOf(a[2]) - RANK[state].indexOf(b[2]));
     return { use, skip: list.filter(s => !use.includes(s)) };
   }
-  function flow() {
+  function flow(mode) {
     const done = new Set();
-    $('brFlow').replaceChildren(...BR.flow[mode].map(([i, t, d, tag], k) => {
+    $(mode === 'hive' ? 'brFlowH' : 'brFlowU').replaceChildren(...BR.flow[mode].map(([i, t, d, tag], k) => {
       const li = el('li'), box = el('div'), b = el('b', '', t);
       if (tag === 'new') b.append(el('span', 'br-tag new', '1.0 新'));
       box.append(b); if (d) box.append(el('small', '', d));
@@ -231,7 +252,7 @@
       return li;
     }));
     const hive = $('brHive');
-    if (mode !== 'hive') return hive.replaceChildren();
+    if (mode !== 'hive') return;
     const grid = el('div', 'br-skills'), res = el('div'), row = el('div', 'br-row'), hpBox = el('div', 'ex-seg');
     const verdict = () => {
       if (!offered.size) return res.replaceChildren();
@@ -242,7 +263,7 @@
       res.replaceChildren(box);
     };
     seg(hpBox, [['ok', '艾里絲血多'], ['low', '艾里絲血少']], () => hp, v => { hp = v; verdict(); });
-    row.append(el('span', 'muted', '現在'), hpBox, el('button', 'cx-link', '清除', () => { offered.clear(); flow(); }));
+    row.append(el('span', 'muted', '現在'), hpBox, el('button', 'cx-link', '清除', () => { offered.clear(); flow('hive'); }));
     BR.skills.forEach(s => {
       const b = el('button', `br-skill k-${s[2]}` + (offered.has(s[0]) ? ' sel' : ''), null, () => {
         offered.has(s[0]) ? offered.delete(s[0]) : offered.add(s[0]); b.classList.toggle('sel'); b.setAttribute('aria-pressed', offered.has(s[0])); verdict();
@@ -253,7 +274,6 @@
     const h = el('h2', 'br-sub', '場上出現哪些火焰？'); h.prepend(ico('s-EnhancedAura', 'lg'));
     hive.replaceChildren(h, row, grid, res); verdict();
   }
-  seg($('brMode'), [['unstable', '不穩定裂痕', 'hand'], ['hive', '裂痕巢穴', 'n8']], () => mode, v => { mode = v; saved.mode = v; save(); flow(); });
 
   // ── ④ 創生之樹 ──
   // 每個排除節點只能擇一：排掉該組最便宜的。假設每種催化劑機率相同，算每顆催化劑的平均價值。
@@ -370,6 +390,6 @@
   }
 
   window.breach = { atLeast, build, pathTo, below, preset, catPlan, splinterPlan, qPlan, flameOrder, riskPct };   // 給測試用
-  tree(); flow(); quality();
-  show(saved.step || '1');
+  tree(); flow('unstable'); flow('hive'); quality();
+  show(tabs.some(b => b.dataset.s === saved.tab) ? saved.tab : tabs[0].dataset.s);
 })();

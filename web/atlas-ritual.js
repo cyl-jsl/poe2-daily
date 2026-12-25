@@ -1,4 +1,4 @@
-// 祭祀決策工具：① 天賦 ② 開圖（換界石與碑牌搜尋）③ 祭壇順序 ④ 商店。資料（RT）由 atlas_ritual.py 產生。
+// 祭祀決策工具，分頁照遊玩順序：看到祭壇 → 打完開商店 → 開圖前 → 點天賦。資料（RT）由 atlas_ritual.py 產生。
 (() => {
   const $ = id => document.getElementById(id);
   function el(tag, cls, text, on) {
@@ -12,6 +12,9 @@
     const i = el('img', 'ex-i' + (cls ? ' ' + cls : ''));
     i.src = name.startsWith('w:') ? `icons/${name.slice(2)}.webp` : `icons/ritual/${name}.webp`; i.alt = ''; i.loading = 'lazy';
     return i;
+  }
+  function tm(text, k) {                          // 專有名詞，滑過或點一下顯示一句說明（樣式在 style.css 的 .tm）
+    const t = el('span', 'tm', text); t.tabIndex = 0; t.dataset.tip = RT.tips[k || text]; return t;
   }
   const KEY = 'poe2-ritual';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
@@ -59,7 +62,7 @@
   }
   tabs.forEach(b => {
     const t = b.textContent; b.textContent = '';
-    b.append(ico({ 1: 'book', 2: 'tablet', 3: 'altar', 4: 'omen-of-whittling' }[b.dataset.s]), el('span', '', t));
+    b.append(ico({ altar: 'altar', shop: 'omen-of-whittling', map: 'tablet', tree: 'book' }[b.dataset.s]), el('span', '', t));
     b.setAttribute('role', 'tab'); b.onclick = () => show(b.dataset.s);
   });
 
@@ -73,7 +76,7 @@
       box.type = 'checkbox'; box.checked = got.has(k);
       box.onchange = () => { box.checked ? got.add(k) : got.delete(k); saved.got = [...got]; save(); li.classList.toggle('done', box.checked); left(); };
       const text = el('span', 'rt-nt'); text.append(el('b', '', n.n));
-      if (n.l) text.append(el('span', 'cat', n.l));
+      if (n.l) { const c = el('span', 'cat'); c.append(n.l.includes('無名之儀') ? tm(n.l, '無名之儀') : n.l); text.append(c); }
       text.append(el('small', 'muted', n.d));
       lab.append(box, ico(n.i, 'lg'), text); li.append(lab); ol.append(li);
     });
@@ -226,7 +229,7 @@
   }
   const VERDICT = { buy: ['買', 'go'], defer: ['推遲', 'ok'], skip: ['跳過', 'no'], ask: ['填貢禮', 'no'] };
   function wallet() {
-    const row = (pic, text, node, tip) => { const r = el('div', 'ex-row rt-wrow'); if (tip) r.title = tip; r.append(ico(pic), el('span', 'rt-wl', text), node); return r; };
+    const row = (pic, text, node, tip) => { const r = el('div', 'ex-row rt-wrow'), l = el('span', 'rt-wl'); if (tip) r.title = tip; l.append(text); r.append(ico(pic), l, node); return r; };
     const set = k => v => { W[k] = v; saved.wallet = W; save(); plan(); };
     const h = el('h3', '', '現在的貢禮'); h.prepend(ico('altar-done', 'lg'));
     const more = el('details', 'rt-adv'), thr = k => {
@@ -240,8 +243,8 @@
       row('omen-of-refreshment', '低於這個價不拿', thr('min')),
       row('omen-of-chance', '這個價以上買不起就推遲', thr('defer')));
     $('rtWallet').replaceChildren(h,
-      row('altar-done', '貢禮', stepper(() => W.t, set('t'), 500, 0, 999999, '現在有多少貢禮')),
-      row('n-reroll', '還能重骰', stepper(() => W.r, set('r'), 1, 0, 20, '還能重骰幾次')), more);
+      row('altar-done', tm('貢禮'), stepper(() => W.t, set('t'), 500, 0, 999999, '現在有多少貢禮')),
+      row('n-reroll', tm('還能重骰', '重骰'), stepper(() => W.r, set('r'), 1, 0, 20, '還能重骰幾次')), more);
   }
   function chips() {
     const inCart = n => cart.some(x => x.n === n);
@@ -280,13 +283,14 @@
     const d = decide(W, cart), box = el('div', 'ex-res');
     document.querySelectorAll('.rt-tag').forEach(t => { const [text, cls] = VERDICT[d.verdict[t.dataset.i]]; t.textContent = text; t.className = 'ex-v rt-tag ' + cls; });
     const steps = el('ol', 'ex-order'), li = (pic, ...parts) => { const l = el('li'); l.append(ico(pic), ...parts); steps.append(l); };
+    const b = (...parts) => { const e = el('b'); e.append(...parts); return e; };
     const names = k => cart.filter((x, i) => d.verdict[i] === k).map(x => x.n || '這個');
     if (!W.t) { $('rtPlan').replaceChildren(el('p', 'note', '先填現在有多少貢禮。')); return; }
-    if (names('defer').length) li('omen-of-chance', el('b', '', `先推遲：${names('defer').join('、')}`), el('span', 'muted', '付完把剩下的貢禮重新填上'));
+    if (names('defer').length) li('omen-of-chance', b(tm('先推遲', '推遲'), `：${names('defer').join('、')}`), el('span', 'muted', '付完把剩下的貢禮重新填上'));
     if (names('buy').length) li('altar-done', el('b', '', `買：${names('buy').join('、')}`), el('span', 'muted', `花 ${d.spent.toLocaleString()}，約 ${money(d.value)}`));
-    if (d.reroll) li('n-reroll', el('b', '', '重骰'), el('span', 'muted', `重骰後剩 ${d.after.toLocaleString()}`));
+    if (d.reroll) li('n-reroll', b(tm('重骰')), el('span', 'muted', `重骰後剩 ${d.after.toLocaleString()}`));
     else {
-      li('audience', el('b', '', '剩下的全部上貢'), el('span', 'muted', RT.keys.audience ? `覲見國王今天 ${money(RT.keys.audience)}` : '累積覲見國王'));
+      li('audience', b('剩下的全部', tm('上貢')), el('span', 'muted', RT.keys.audience ? `覲見國王今天 ${money(RT.keys.audience)}` : '累積覲見國王'));
     }
     const why = W.r > 0 && !d.reroll ? `重骰後會低於保留的 ${W.k.toLocaleString()}，不重骰。` : W.r > 0 ? '' : '沒有重骰了，這是最後一頁。';
     box.append(el('span', 'ex-v ' + (d.reroll ? 'go' : 'ok'), d.reroll ? '重骰' : '收尾上貢'), steps);
@@ -298,5 +302,5 @@
 
   window.ritual = { build, atLeast, decide, order };   // 給測試用
   nodes(); mods(); altarUI(); wallet(); changed();
-  show(saved.step || '1');
+  show(panes.some(p => p.dataset.p === saved.step) ? saved.step : panes[0].dataset.p);   // 預設第一個分頁
 })();

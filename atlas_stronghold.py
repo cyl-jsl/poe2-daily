@@ -5,7 +5,7 @@
 import json
 
 import atlas_league_data as L
-from atlas_pages import _crumb, _src
+from atlas_pages import _crumb, _src, quick30, term
 
 I = "icons/league/"
 # 建築順序：新兵種（2 萬補給以下）→ 產速 → 昂貴的新兵種 → 升階與省花費
@@ -40,44 +40,65 @@ def tool_data(ctx):
     }
 
 
+def quick_cells(ctx):
+    from atlas_war import top_signet
+    top = top_signet(ctx)
+    return [("league/b-150b7dee", "遊戲裡看到什麼", "輿圖起點東邊的「最後堡壘」，佔領後是你的據點。"),
+            ("waystone", "你要做什麼", "選陣營，用補給蓋建築產兵，帶兵打任務。"),
+            ("league/u-705f5ab8", "會拿到什麼", "一支軍隊，還有幫你自動跑圖的指揮官。"),
+            ("league/signet3", "值錢的是哪個", f"據點不掉寶；帶兵打城堡才有，今天最貴 {top}。" if top else "據點不掉寶；帶兵打城堡拿圖印才值錢。")]
+
+
 def _i(name, cls="ex-i"):
     return f"<img class='{cls}' src='{I}{name}.webp' alt='' loading='lazy'>"
 
 
+T_SUP = term("補給", "開補給箱拿到，用來執行任務和升級最後堡壘（官方關鍵字）")
+T_POW = term("軍隊戰力", "派出去的部隊戰力加總；要達到任務標示的數字才能進場（玩家攻略）")
+T_CMD = term("指揮官", "分給他部隊和換界石，他會派軍隊掃蕩地圖、帶回獎勵（官方 1.0.0）")
+T_WAR = term("軍閥", "三座任務城堡各自的頭目")
+T_OUT = term("招募前哨", "輿圖上的據點；打完和它相連的地圖，就能花金幣在那裡招募部隊（官方關鍵字）")
+T_MIS = term("雙劍任務圖", "輿圖上雙劍交叉圖示的終局任務：給換界石進場，帶部隊打仗（官方關鍵字、玩家攻略）")
+
 TOOL = f"""<div class='sh-steps' role='tablist'>
-<button data-s='1'>① 陣營</button><button data-s='2'>② 建築</button><button data-s='3'>③ 出兵</button><button data-s='4'>④ 指揮官</button></div>
+<button data-s='1'>第一次進據點</button><button data-s='2'>手上有補給</button><button data-s='3'>任務說戰力不夠</button><button data-s='4'>想讓人代跑圖</button></div>
 
 <section class='sh-pane' data-p='1'>
+<p class='see'><b>你會看到</b><span>輿圖起點東邊一座「最後堡壘」；佔領後瓦雷克要你從三個陣營選一個。</span></p>
 <div id='shFac' class='sh-facs'></div><p class='note' id='shFacNote'></p>
 <ol class='sh-flow'>
 <li><b>佔領最後堡壘</b><small>輿圖起點東側，佔領後選陣營。</small></li>
-<li><b>被圍困的村莊 → 三座任務城堡</b><small>每打完一名軍閥：拿鑰匙、開寶庫、救出指揮官。</small></li>
+<li><b>被圍困的村莊 → 三座任務城堡</b><small>每打完一名{T_WAR}：拿鑰匙、開寶庫、救出{T_CMD}。</small></li>
 <li><b>擊敗瑟薇拉後回堡壘交任務</b><small>解鎖陣營的物品稀有度加成。</small></li></ol>
 <p class='note'>換陣營：有玩家回報建築與升級進度要重來，還有冷卻時間，未確認。</p></section>
 
 <section class='sh-pane' data-p='2'>
-<div class='sh-row'><span>手上的補給</span><input id='shSup' class='sh-in' type='number' min='0' step='100' inputmode='numeric'>
+<p class='see'><b>你會看到</b><span>據點裡一塊塊可以蓋的空地，每棟建築標著要多少補給。</span></p>
+<div class='sh-row'><span>手上的{T_SUP}</span><input id='shSup' class='sh-in' type='number' min='0' step='100' inputmode='numeric'>
 <b id='shProg' class='sh-pts'></b></div>
 <div id='shNext' aria-live='polite'></div>
 <h3 class='sh-h3'>已經蓋好的打勾</h3><div id='shList' class='sh-list'></div>
 <p class='note'>順序：新兵種 → 產速 → 昂貴的新兵種 → 升階。士兵要時間生產，升階可以存一批再做。</p></section>
 
 <section class='sh-pane' data-p='3'>
+<p class='see'><b>你會看到</b><span>點輿圖上的雙劍圖示，彈出視窗寫著要多少補給和軍隊戰力。</span></p>
 <div class='sh-tiers'>
-<div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>雙劍任務圖</b><small>階級 1：補給消耗實例 {MISSION_COST[0]:,}，階級 15 是 {MISSION_COST[1]:,}</small></div>
+<div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>{T_MIS}</b><small>階級 1：補給消耗實例 {MISSION_COST[0]:,}，階級 15 是 {MISSION_COST[1]:,}</small></div>
 <div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>要召喚軍閥</b><small>階級 15 以上（1.0.1 起）</small></div>
 <div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>補給圖</b><small>階級越高、詞綴越多，補給越多</small></div></div>
 <div class='sh-box'><div class='sh-row'><span><img class='ex-i' src='icons/waystone.webp' alt=''>倉庫找階級</span>
 <div class='cx-num' id='shTier'></div><span>以上</span><code id='shRx' class='sh-rx'></code><button class='cp' id='shCopy'>複製</button></div></div>
 <h3 class='sh-h3'>這場要派多少兵</h3>
-<div class='sh-row'><span>任務要求的軍隊戰力</span><input id='shNeed' class='sh-in' type='number' min='0' step='10' inputmode='numeric'></div>
+<div class='sh-row'><span>任務要求的{T_POW}</span><input id='shNeed' class='sh-in' type='number' min='0' step='10' inputmode='numeric'></div>
 <div class='sh-row'><select id='shAdd' class='sh-sel' aria-label='加入部隊'></select><label class='ex-chk'><input type='checkbox' id='shAll'> 列出其他陣營與前哨部隊</label></div>
 <div id='shArmy'></div><div id='shVerdict' class='sh-box' aria-live='polite'></div>
 <ul class='tips'><li>戰力剛好過門檻就好：敵軍戰力會跟著你投入的戰力調整（玩家回報）。</li>
 <li>部隊放後排角落，自己擋在前面，損失最少。</li>
+<li>兵不夠：蓋建築等它產兵，或打完和{T_OUT}相連的地圖去買。</li>
 <li>軍隊全滅可以按重新挑戰，帶著全部兵力回到戰鬥起點（1.0.1）。</li></ul></section>
 
 <section class='sh-pane' data-p='4'>
+<p class='see'><b>你會看到</b><span>打完三座任務城堡後，輿圖下方兵力欄右邊多出三個頭像。</span></p>
 <div class='sh-row'><span>分給指揮官的戰力</span><input id='shCp' class='sh-in' type='number' min='0' step='10' inputmode='numeric'></div>
 <div class='sh-row'><span>每張圖標示的戰力</span><input id='shCm' class='sh-in' type='number' min='1' step='10' inputmode='numeric'></div>
 <div id='shCmd' class='sh-box' aria-live='polite'></div>
@@ -118,8 +139,8 @@ def stronghold_body(ctx):
              + f"<p class='note src'>檢查到版本 {L.CHECKED}。</p></details>")
     return (_crumb("最後堡壘") + "<link rel='stylesheet' href='atlas-stronghold.css'>"
             "<h1 class='ex-h'>最後堡壘 <small class='muted'>俗稱「堡壘」</small></h1>"
-            "<p class='note'>陣營互搶城堡、圖印與重鑄通貨在 <a href='atlas-war.html'>城堡（國戰）</a>。</p>"
-            + TOOL + notes + f"<script>const SH={data};</script><script src='atlas-stronghold.js'></script>")
+            "<p class='note'>這一頁是養兵的據點；帶兵去打城堡、拿圖印和做裝材料看 <a href='atlas-war.html'>城堡（國戰）</a>。</p>"
+            + quick30("stronghold", quick_cells(ctx)) + TOOL + notes + f"<script>const SH={data};</script><script src='atlas-stronghold.js'></script>")
 
 
 GUIDE = ("Stronghold", "atlas-stronghold.html", "最後堡壘", stronghold_body, "賽季玩法「堡壘」：選陣營、建築順序、出兵戰力試算、指揮官")

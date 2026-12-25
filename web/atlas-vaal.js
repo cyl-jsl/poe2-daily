@@ -105,7 +105,7 @@ if (typeof document !== 'undefined') (() => {
   function show(s) {
     document.querySelectorAll('.va-steps button').forEach(b => { b.classList.toggle('on', b.dataset.s === s); b.setAttribute('aria-selected', b.dataset.s === s); });
     document.querySelectorAll('.va-pane').forEach(p => { p.hidden = p.dataset.p !== s; });
-    saved.step = s; save();
+    saved.tab = s; save();
   }
   document.querySelectorAll('.va-steps button').forEach(b => { b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(b.dataset.s)); });
 
@@ -385,5 +385,5 @@ if (typeof document !== 'undefined') (() => {
 
   seg($('vaGoal'), VA.goals.map(g => [g.k, g.n, g.i]), () => goal, v => { goal = v; saved.goal = v; save(); tree(); });
   crystalPane(); tree(); rooms(); medals(); devList(); restricted(); atziri(); vault(); loot();
-  show(/^[1-6]$/.test(saved.step) ? saved.step : '1');
+  show(/^[1-6]$/.test(saved.tab) ? saved.tab : '1');
 })();

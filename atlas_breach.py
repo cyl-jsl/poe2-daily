@@ -10,7 +10,7 @@
 import html
 import json
 
-from atlas_pages import BASE_AVOID, MODS, _crumb, _src
+from atlas_pages import BASE_AVOID, MODS, _crumb, _src, quick30, term
 
 CHECKED = "1.0.1（2026-12-25）"
 
@@ -148,24 +148,54 @@ SOURCES = [("PoE2DB 裂痕", "https://poe2db.tw/tw/Breach"), ("PoE2DB 碑牌", "
            ("ConquestCapped 1.0 農法", "https://conquestcapped.com/guides/path-of-exile-2/breach-farming/"),
            ("ConquestCapped 創生之樹", "https://conquestcapped.com/guides/path-of-exile-2/genesis-tree/")]
 
-TOOL = """<link rel='stylesheet' href='atlas-breach.css'>
-<div class='br-steps' role='tablist'><button data-s='1'><span>① 天賦</span></button><button data-s='2'><span>② 開圖</span></button>
-<button data-s='3'><span>③ 圖內</span></button><button data-s='4'><span>④ 創生之樹</span></button><button data-s='5'><span>⑤ 品質頭目</span></button></div>
-<section class='br-pane' data-p='1'>
-<div class='br-row'><span class='muted'>目標</span><div id='brGoal' class='ex-seg'></div></div>
+# 專有名詞的一句說明（來源：PoE2DB 物品與機制頁、官方 patch notes、PoE2 Wiki）；畫面上第一次出現時可以點開看
+TERMS = {
+    "巢裔之血": "在創生之樹讓胎贈長成物品要花的資源。打裂痕就會自動累積，不用撿，上限 100,000。",
+    "啟示之胎贈": "集滿 300 個裂痕斷片換到的胎贈，在創生之樹長成裂痕石。",
+    "胎贈": "裂痕掉的物品。拿到創生之樹上，會長成通貨、戒指、項鍊、腰帶或裂痕石。",
+    "創生之樹": "看守者的修道院裡的製作系統：消耗胎贈和巢裔之血，做出通貨、戒指、項鍊、腰帶。",
+    "母胎": "創生之樹上的五條產線（通貨、戒指、項鍊、腰帶、裂痕石），各有自己的天賦點。",
+    "催化劑": "給戒指、項鍊加品質的通貨，每種強化一類詞綴。現在只能從創生之樹拿到。",
+    "裂痕斷片": "裂痕掉的碎片，集滿 300 個會變成啟示之胎贈。",
+    "裂痕石": "用來在輿圖上揭露裂痕據點的物品。",
+    "裂痕據點": "用裂痕石在輿圖上揭露的一片地圖，裡面每張圖都有巢穴。",
+    "裂痕領主囊腫": "打萬眾歸一．烈許的門票，拿去看守者的修道院找幻夢者。",
+    "艾里絲": "巢穴裡陪你打的 NPC。她的血條歸零，這場巢穴就失敗。",
+    "弗倫": "烈許的統領．弗倫：裂痕穩定、稀有怪殺光後有機率出現的頭目。",
+    "巢裔": "從裂痕裡出來的怪物。",
+    "穩定": "在裂痕崩塌前把淡色條殺滿，裂痕就穩定下來，中心會出稀有怪。",
+    "碑牌": "開圖時放進去的物品，裂痕碑牌每張讓地圖多 1 個不穩定裂痕。",
+}
+
+
+def _see(text):
+    return f"<p class='see'><b>你會看到</b><span>{text}</span></p>"
+
+
+# 分頁照實際遊玩順序排：先圖內，再回家處理掉落，最後才是開圖準備與天賦
+TABS = [("rift", "踩到裂痕", "hand"), ("hive", "進到巢穴", "n8"), ("gen", "回創生之樹", "tree"),
+        ("qual", "做戒指打王", "ring"), ("open", "開圖之前", "tablet"), ("tree", "點天賦", "book")]
+
+TOOL = ("<link rel='stylesheet' href='atlas-breach.css'><div class='br-steps' role='tablist'>"
+        + "".join(f"<button data-s='{k}'><img class='br-i' src='icons/breach/{i}.webp' alt=''><span>{n}</span></button>" for k, n, i in TABS)
+        + "</div><section class='br-pane' data-p='rift'>"
+        + _see("地圖地上有一隻紫色的手。踩上去，一個圈會往外擴張，怪只從圈裡冒出來。")
+        + "<ol id='brFlowU' class='br-flow'></ol></section><section class='br-pane' data-p='hive'>"
+        + _see("地圖裡有一座巢穴：巢裔之牆擋路，走近就會燒掉；中心有個按鈕。")
+        + "<ol id='brFlowH' class='br-flow'></ol><div id='brHive'></div></section><section class='br-pane' data-p='gen'>"
+        + _see("打完圖回看守者的修道院，身上有胎贈、裂痕斷片，要放上創生之樹。")
+        + "<div id='brGen'></div></section><section class='br-pane' data-p='qual'>"
+        + _see("手上有催化劑想點在戒指、項鍊上；或撿到裂痕領主囊腫，不知道要賣還是打。")
+        + "<div id='brQual'></div><div id='brBoss'></div></section><section class='br-pane' data-p='open'>"
+        + _see("在輿圖上要開下一張圖，倉庫裡一堆換界石和裂痕碑牌不知道放哪張。")
+        + "<div id='brRisk'></div><div class='two' id='brMods'></div><ul class='tips' id='brOpenTips'></ul></section>"
+        "<section class='br-pane' data-p='tree'>"
+        + _see("用了超凡知識之書拿到裂痕天賦點，打開輿圖天賦樹的裂痕分支。")
+        + """<div class='br-row'><span class='muted'>目標</span><div id='brGoal' class='ex-seg'></div></div>
 <div class='br-row'><span class='muted'>我有幾點</span><span class='cx-num' id='brBudget'></span><span id='brPts' class='br-pts'></span>
 <button class='cx-link' id='brClear'>清空</button></div>
 <div class='br-grid'><div class='br-tree' id='brTree'></div><div><div id='brSum' class='br-kv'></div><ul id='brPicks' class='br-picks'></ul></div></div>
-</section>
-<section class='br-pane' data-p='2'>
-<div id='brRisk'></div><div class='two' id='brMods'></div>
-<ul class='tips' id='brOpenTips'></ul></section>
-<section class='br-pane' data-p='3'>
-<div class='br-row'><div id='brMode' class='ex-seg big'></div></div>
-<ol id='brFlow' class='br-flow'></ol><div id='brHive'></div></section>
-<section class='br-pane' data-p='4'><div id='brGen'></div></section>
-<section class='br-pane' data-p='5'><div id='brQual'></div><div id='brBoss'></div></section>
-<div id='cxToast' role='status'></div>"""
+</section><div id='cxToast' role='status'></div>""")
 
 
 def _prices(ctx):
@@ -190,8 +220,22 @@ def tool_data(ctx):
         "cats": [{"node": node, "items": [{"en": en, "i": ic, "tw": CAT_TW[en], **px.get(en, {}), "ref": px.get("Refined " + en)} for en, ic in items]}
                  for node, items in CAT_GROUPS],
         "px": {k: px.get(en) for k, en in PRICED.items()},
-        "splinters": SPLINTERS, "cap": QUALITY_CAP, "bases": BASES, "essQ": ESSENCE_Q, "xd": ctx["ex_per_div"],
+        "terms": TERMS, "splinters": SPLINTERS, "cap": QUALITY_CAP, "bases": BASES, "essQ": ESSENCE_Q, "xd": ctx["ex_per_div"],
     }
+
+
+def _quick(ctx):
+    """30 秒看懂的四格；最後一格帶今天最貴的裂痕掉落。"""
+    t = lambda k: term(k, TERMS[k])
+    px = sorted(_prices(ctx).values(), key=lambda p: -p["div"])
+    top = (f"今天最貴：{html.escape(px[0]['tw'])}（{html.escape(px[0]['txt'])}）。" if px
+           else f"{t('創生之樹')}長出的{t('催化劑')}，和頭目門票裂痕領主囊腫。")
+    return quick30("breach", [
+        ("breach/hand", "地圖裡看到什麼", "地上一隻紫色的手；有些圖裡是一座巢穴。"),
+        ("breach/breach", "你要做什麼", "踩上去，在擴張的圈裡殺怪，把淡色條殺滿。"),
+        ("breach/fruit2", "會拿到什麼", f"{t('巢裔之血')}、{t('胎贈')}、{t('裂痕斷片')}，帶回{'創生之樹' if not px else t('創生之樹')}換東西。"),
+        ("breach/c-attack", "值錢的是哪個", top),
+    ])
 
 
 def breach_body(ctx):
@@ -205,8 +249,8 @@ def breach_body(ctx):
              "<li>搜尋字串照 PoE2DB 的正體中文詞綴原文寫並測過，還沒在遊戲裡貼過。</li>"
              "<li>圖示是遊戲原圖，版權屬 Grinding Gear Games，取自 PoE2DB；本站非官方。</li></ul>"
              + _src(*SOURCES) + f"<p class='note src'>檢查到版本 {CHECKED}。</p></details>")
-    return (_crumb("裂痕") + "<h1 class='br-h'><img class='br-i lg' src='icons/breach/breach.webp' alt=''>裂痕</h1>" + TOOL + notes
+    return (_crumb("裂痕") + "<h1 class='br-h'><img class='br-i lg' src='icons/breach/breach.webp' alt=''>裂痕</h1>" + _quick(ctx) + TOOL + notes
             + f"<script>const BR={data};</script><script src='atlas-breach.js'></script>")
 
 
-GUIDE = ("Breach", "atlas-breach.html", "裂痕", breach_body, "配天賦、挑換界石與碑牌、圖內順序、創生之樹排除哪種催化劑，五步驟決策工具")
+GUIDE = ("Breach", "atlas-breach.html", "裂痕", breach_body, "踩到裂痕怎麼打、巢穴火焰怎麼點、胎贈放哪、排除哪種催化劑、開圖帶什麼、天賦怎麼配")

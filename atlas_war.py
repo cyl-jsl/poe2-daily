@@ -6,7 +6,7 @@ import html
 import json
 
 import atlas_league_data as L
-from atlas_pages import _crumb, _src
+from atlas_pages import _crumb, _src, quick30, term
 
 I = "icons/league/"
 # 重鑄通貨種類：代號 → (名稱, 規則, 物品等級上限或 None)
@@ -43,43 +43,77 @@ def tool_data(ctx):
     }
 
 
+def top_signet(ctx):
+    """今天最貴的圖印「名稱 價格」，沒有行情回空字串。"""
+    from site_builder import price
+    by = {r["en"]: r for r in ctx.get("rows") or []}
+    rs = [by[q[3]] for q in L.QUEST_CASTLES if q[3] in by and by[q[3]].get("div")]
+    if not rs:
+        return ""
+    r = max(rs, key=lambda x: x["div"])
+    return f"{html.escape(r['tw'])} " + price(r["div"], ctx.get("ex_per_div") or 0).replace("<small>", "").replace("</small>", "")
+
+
+def quick_cells(ctx):
+    top = top_signet(ctx)
+    return [("league/b-2ad1ac1c", "遊戲裡看到什麼", "輿圖上三座任務城堡，另有 100 座標著玩家名字的城堡。"),
+            ("league/u-705f5ab8", "你要做什麼", "帶兵攻進城堡，打倒軍閥，拿鑰匙開寶庫。"),
+            ("league/iron3", "會拿到什麼", "圖印、血瓶、重鑄裝備用的材料和金幣。"),
+            ("league/signet2", "值錢的是哪個", f"今天最貴：{top}。" if top else "三枚圖印：可以賣，也是打瑟薇拉的門票。")]
+
+
+T_SIG = term("圖印", "軍閥掉的碎片；三枚各一可以挑戰瑟薇拉，也能直接賣")
+T_WAR = term("軍閥", "三座任務城堡各自的頭目")
+T_FM = term("熔爐標記", "還沒完成的詞綴；到重鑄台重鑄後變成隨機的破裂詞綴（官方關鍵字）")
+T_BM = term("鮮血標記", "和熔爐標記一樣用，但重鑄後變成專屬的血鍛詞綴，一件只能一個（官方關鍵字）")
+T_FR = term("破裂詞綴", "鎖定在物品上，之後怎麼做裝都不會變（官方 1.0.0）")
+T_BENCH = term("重鑄台", "第一章任務「鑄於鮮血」解鎖的做裝台（玩家攻略）")
+T_CMD = term("指揮官", "分給他部隊和換界石，他會派軍隊掃蕩地圖、帶回獎勵（官方 1.0.0）")
+T_MIS = term("雙劍任務圖", "輿圖上雙劍交叉圖示的終局任務：給換界石進場，帶部隊打仗")
+
+
 def _i(name, cls="ex-i"):
     return f"<img class='{cls}' src='{I}{name}.webp' alt='' loading='lazy'>"
 
 
 TOOL = f"""<div class='wr-steps' role='tablist'>
-<button data-s='1'>① 戰況</button><button data-s='2'>{_i('signet3')}軍閥</button>
-<button data-s='3'>{_i('iron3')}重鑄</button><button data-s='4'>{_i('silas')}攻城</button></div>
+<button data-s='1'>{_i('signet3')}任務叫你打城堡</button><button data-s='2'>{_i('iron3')}寶庫開出材料</button>
+<button data-s='3'>輿圖上別人的城堡</button><button data-s='4'>{_i('silas')}想攻城或協防</button></div>
 
 <section class='wr-pane' data-p='1'>
+<p class='see'><b>你會看到</b><span>佔領最後堡壘後，瓦雷克要你沿路攻下三座城堡，各有一名{T_WAR}，會掉{T_SIG}。</span></p>
+<div id='wrQuest' class='wr-cards'></div><div id='wrSevira' class='wr-box'></div>
+<h3 class='wr-h3'>三座都打過了，想再刷</h3><ol class='wr-flow'>
+<li><b>打{T_MIS}</b><small>階級 15 以上才會出現召喚軍閥（1.0.1）；戰力過門檻就好。</small></li>
+<li><b>獎勵房選「召喚軍閥」</b><small>帶火焰的雙劍圖必定出現，一般雙劍圖看機率。</small></li>
+<li><b>一座任務城堡重新開放</b><small>只想刷某一座：另外兩座重開後放著不打，之後只會重開你打掉的那座（玩家實測）。</small></li>
+<li><b>打軍閥、拿鑰匙、開寶庫</b><small>城堡裡別死、別中途退出：有回報這樣圖印會不掉。</small></li></ol></section>
+
+<section class='wr-pane' data-p='2'>
+<p class='see'><b>你會看到</b><span>寶庫開出紅色的鐵錠、皮革、金錠和血瓶：這些是重鑄裝備的材料。</span></p>
+<div class='wr-row'><span class='muted'>要做的裝備</span><div id='wrSlot' class='ex-seg'></div></div>
+<div class='wr-row'><span>物品等級</span><div class='cx-num' id='wrIlvl'></div><b id='wrIlvlNote' class='wr-warn'></b></div>
+<div id='wrMarks'></div>
+<ul class='tips'><li>用法：選一條不要的詞綴換成{T_FM} → 到{T_BENCH}重鑄 → 變成鎖定的{T_FR}。</li>
+<li>血瓶上的是{T_BM}。</li>
+<li>熔爐標記數量不限，可以一次換好幾條再重鑄。</li><li>已經有破裂詞綴的物品不能再上標記。</li></ul></section>
+
+<section class='wr-pane' data-p='3'>
+<p class='see'><b>你會看到</b><span>輿圖上寫著玩家名字的城堡；左上面板有自己陣營的稀有度。</span></p>
 <div class='wr-row'><span class='muted'>我的陣營</span><div id='wrFac' class='ex-seg'></div><small id='wrTime' class='muted'></small></div>
 <div id='wrBars'></div>
 <div class='wr-grid'><div id='wrMap' class='wr-map'></div><div id='wrTargets' aria-live='polite'></div></div>
 <p class='note'>陣營每佔一座城堡，同陣營所有人 +1% 物品稀有度（要先擊敗瑟薇拉並回最後堡壘交任務）；不必自己去佔。</p></section>
 
-<section class='wr-pane' data-p='2'>
-<div id='wrQuest' class='wr-cards'></div><div id='wrSevira' class='wr-box'></div>
-<ol class='wr-flow'>
-<li><b>打雙劍任務圖</b><small>階級 15 以上才會出現召喚軍閥（1.0.1）；戰力過門檻就好。</small></li>
-<li><b>獎勵房選「召喚軍閥」</b><small>帶火焰的雙劍圖必定出現，一般雙劍圖看機率。</small></li>
-<li><b>一座任務城堡重新開放</b><small>只想刷某一座：另外兩座重開後放著不打，之後只會重開你打掉的那座（玩家實測）。</small></li>
-<li><b>打軍閥、拿鑰匙、開寶庫</b><small>城堡裡別死、別中途退出：有回報這樣圖印會不掉。</small></li></ol></section>
-
-<section class='wr-pane' data-p='3'>
-<div class='wr-row'><span class='muted'>要做的裝備</span><div id='wrSlot' class='ex-seg'></div></div>
-<div class='wr-row'><span>物品等級</span><div class='cx-num' id='wrIlvl'></div><b id='wrIlvlNote' class='wr-warn'></b></div>
-<div id='wrMarks'></div>
-<ul class='tips'><li>用法：選一條不要的詞綴換成標記 → 到重鑄台重鑄 → 變成鎖定的破裂詞綴。</li>
-<li>熔爐標記數量不限，可以一次換好幾條再重鑄。</li><li>已經有破裂詞綴的物品不能再上標記。</li></ul></section>
-
 <section class='wr-pane' data-p='4'>
+<p class='see'><b>你會看到</b><span>點別陣營的城堡會顯示駐軍戰力；己方城堡上有個盾牌。</span></p>
 <ol class='wr-flow'>
 <li><b>清城堡周邊的任務圖</b><small>補給、軍隊都夠了再開攻城。</small></li>
 <li><b>看彈出視窗要不要攻城武器</b><small>需要的任務會標示（1.0.0c）；投石車在第二章「號召起義」解鎖。</small></li>
 <li><b>{_i('silas')}賽拉斯之印</b><small>對一座城堡施加血月，持續削弱駐軍戰力。<span id='wrSilas'></span></small></li>
 <li><b>打到王座</b><small>可佔領城堡的王座在小地圖有圖示（1.0.1）。</small></li></ol>
 <h3 class='wr-h3'>協防</h3>
-<ul class='tips'><li>點城堡上的盾牌派駐指揮官：花補給，佔用一名指揮官。</li>
+<ul class='tips'><li>點城堡上的盾牌派駐{T_CMD}：花補給，佔用一名指揮官。</li>
 <li>己方陣營佔領的城堡，可以直接當成拓圖的出發點，不必派駐。</li>
 <li>兵力、補給都充裕了再投入攻城或協防。</li></ul></section>"""
 
@@ -111,8 +145,8 @@ def war_body(ctx):
              + f"<p class='note src'>檢查到版本 {L.CHECKED}。</p></details>")
     return (_crumb("城堡") + "<link rel='stylesheet' href='atlas-war.css'>"
             "<h1 class='ex-h'>城堡 <small class='muted'>俗稱「國戰」</small></h1>"
-            "<p class='note'>選陣營、蓋建築、出兵與指揮官在 <a href='atlas-stronghold.html'>最後堡壘</a>。</p>"
-            + TOOL + notes + f"<script>const WR={data};</script><script src='atlas-war.js'></script>")
+            "<p class='note'>這一頁是帶兵打城堡和處理戰利品；兵從哪裡來看 <a href='atlas-stronghold.html'>最後堡壘</a>。</p>"
+            + quick30("war", quick_cells(ctx)) + TOOL + notes + f"<script>const WR={data};</script><script src='atlas-war.js'></script>")
 
 
 GUIDE = ("War", "atlas-war.html", "城堡", war_body, "賽季玩法「國戰」：陣營戰況與可打的城堡、圖印今天哪座值錢、重鑄通貨怎麼用")

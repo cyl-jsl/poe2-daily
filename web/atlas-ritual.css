@@ -19,7 +19,7 @@
 .rt-altars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px}
 .rt-altar h3{margin:0}.rt-altar .cx-chips{margin:8px 0 0}
 .rt-order{display:inline-flex;gap:8px;align-items:center;margin:0 0 0 14px;font-size:18px}.rt-order b.hot{color:var(--gold2)}
-.rt-rules{list-style:none;padding:0;margin:18px 0}.rt-rules li{display:flex;gap:6px;align-items:flex-start;margin:9px 0}
+.rt-rules{list-style:none;padding:0;margin:0 0 16px}.rt-rules li{display:flex;gap:6px;align-items:flex-start;margin:9px 0}
 .rt-rules .ex-i{flex:none;width:26px;height:26px;vertical-align:0}.rt-rules b{color:var(--gold2)}
 .rt-wallet h3{margin:0 0 6px}.rt-wrow{flex-wrap:wrap}.rt-wrow .ex-i{flex:none;margin:0}.rt-wl{flex:1;min-width:96px}
 .rt-wallet .cx-num input{width:76px}.rt-adv{margin-top:8px}.rt-adv summary{margin-bottom:4px}
@@ -32,7 +32,7 @@
 .rt-tag{font-size:14px;padding:4px 0;text-align:center}.rt-tag:empty{visibility:hidden}
 #rtPlan .ex-order li>*{margin-right:8px}
 @media(max-width:560px){
-.rt-steps button{font-size:14px;padding:9px 2px}.rt-steps .ex-i{width:22px;height:22px;margin-right:2px}
+.rt-steps button{flex-direction:column;font-size:13px;line-height:1.25;padding:7px 2px}.rt-steps .ex-i{width:24px;height:24px;margin:0 0 2px}
 .rt-crow{grid-template-columns:minmax(0,1fr) 84px 30px;grid-template-areas:"n t d" "c v v"}
 .rt-crow>.rt-cn{grid-area:n}.rt-crow>.rt-tag{grid-area:t}.rt-crow>.cx-del{grid-area:d}
 .rt-crow>.rt-unit:nth-of-type(2){grid-area:c}.rt-crow>.rt-unit:nth-of-type(3){grid-area:v;justify-self:end}

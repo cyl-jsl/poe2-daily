@@ -1,4 +1,4 @@
-"""祭祀（Ritual）玩法頁：① 天賦 ② 換界石與碑牌 ③ 祭壇順序 ④ 商店怎麼花貢禮。
+"""祭祀（Ritual）玩法頁，分頁照遊玩順序：看到祭壇 → 打完開商店 → 開圖前 → 點天賦。
 
 畫面在 web/atlas-ritual.js、樣式在 web/atlas-ritual.css、圖示在 web/icons/ritual/。
 詞綴與天賦的文字是 PoE2DB 正體中文站的官方譯文；改版時要重新對照，並更新 CHECKED。
@@ -7,7 +7,7 @@
 import html
 import json
 
-from atlas_pages import E, _crumb, _src, _tbl
+from atlas_pages import E, _crumb, _src, _tbl, quick30, term
 
 CHECKED = "1.0.1（2026-12-25）"
 DB = "https://poe2db.tw/tw/Ritual"
@@ -19,6 +19,24 @@ GAMERCH_ATLAS = "https://gamerch.com/poe2/892744?hl=zh-TW"
 MAXROLL = "https://maxroll.gg/poe2/resources/ritual"
 DEVILCAT = "https://devilcatpoe.com/leagues/modo-ritual-0-5-5"
 DEVILCAT_RX = "https://devilcatpoe.com/leagues/tablet-regex-1-0"
+
+# 名詞一句說明（來源：惡魔貓祭祀攻略、Maxroll、Gamerch、PoE2DB 預兆頁）；頁面上第一次出現時用
+TIPS = {
+    "貢禮": "在祭壇圈內殺怪拿到的點數，只能在這張圖的祭祀商店花",
+    "恩惠": "祭祀商店裡用貢禮換的獎勵，主要是預兆和傳奇裝備",
+    "預兆": "啟用後改變下一次工藝通貨效果的道具，做裝的人會買",
+    "推遲": "付一小筆貢禮把買不起的恩惠留住，之後的祭祀會再出現、而且更便宜",
+    "重骰": "花貢禮把整頁恩惠換一批",
+    "上貢": "把剩下的貢禮全部存進商店下方的進度條，存滿給一張覲見國王",
+    "覲見國王": "打祭祀頭目「迷霧之王」的門票，可以賣",
+    "無名之儀": "打贏迷霧之王拿到國王首級後開的玩法：連打幾張一定有祭祀的地圖",
+    "祭祀碑牌": "用在換界石上，保證這張圖有祭祀，並帶祭祀專屬加成",
+}
+
+
+def T(k):
+    return term(k, TIPS[k])
+
 
 # ── ① 輿圖天賦（PoE2DB 的 Atlas passive skill 清單，共 20 種）──
 # key: (名稱, 圖示, 效果, 解鎖條件：""｜"boss"=需要擊敗祭祀巔峰頭目｜"rite"=需要開始無名之儀)
@@ -149,7 +167,7 @@ def tool_data(ctx, omens):
         "nodes": {k: {"n": n, "i": i, "d": d, "l": LOCK.get(l, "")} for k, (n, i, d, l) in NODES.items()},
         "goals": [{"n": n, "d": d, "o": o} for n, d, o in GOALS], "invig": INVIG, "woe": WOE,
         "mods": MODS, "scen": [{"name": n, "note": d, "ws": w, "tab": t} for n, d, w, t in SCENES],
-        "near": NEAR,
+        "near": NEAR, "tips": TIPS,
         "omens": [{"n": o["tw"], "i": o["ico"], "v": o["div"], "g": o["g"], "t": int(o["thin"])} for o in omens],
         "keys": {ico: (by.get(en) or {}).get("div") or None for en, _tw, ico in KEYS},
     }
@@ -159,16 +177,34 @@ def _i(name, cls=""):
     return f"<img class='ex-i {cls}' src='icons/ritual/{name}.webp' alt='' loading='lazy'>"
 
 
-TOOL = """<div class='rt-steps' role='tablist'><button data-s='1'>天賦</button><button data-s='2'>開圖</button><button data-s='3'>祭壇</button><button data-s='4'>商店</button></div>
-<section class='rt-pane' data-p='1'><div id='rtGoal' class='ex-seg big'></div><div id='rtNodes'></div>
-<div class='two rt-two'><div class='card' id='rtInvig'></div><div class='card' id='rtWoe'></div></div></section>
-<section class='rt-pane' data-p='2'><div id='rtScen' class='ex-seg big'></div><div class='two rt-two' id='rtMods'></div></section>
-<section class='rt-pane' data-p='3'><div id='rtAltars'></div><div id='rtOrder' aria-live='polite'></div>
-<ul class='rt-rules'>__RULES__</ul>__ALTARS__</section>
-<section class='rt-pane' data-p='4'><div class='card rt-wallet' id='rtWallet'></div>
-<p class='note'>點這一頁恩惠裡看到的，再填它要多少貢禮。</p><div id='rtOmens' class='cx-chips'></div>
+# 分頁照遊玩順序：進圖怎麼打 → 獎勵怎麼選 → 開圖前帶什麼 → 天賦（最後）
+TOOL = """<div class='rt-steps' role='tablist'><button data-s='altar'>看到祭壇</button><button data-s='shop'>打完開商店</button><button data-s='map'>開圖前</button><button data-s='tree'>點天賦</button></div>
+<section class='rt-pane' data-p='altar'><p class='see'><b>你會看到</b><span>地圖上有祭壇，畫面正下方寫這張圖還剩幾座。</span></p>
+<ul class='rt-rules'>__RULES__</ul><div id='rtAltars'></div><div id='rtOrder' aria-live='polite'></div>__ALTARS__</section>
+<section class='rt-pane' data-p='shop'><p class='see'><b>你會看到</b><span>最後一座打完，再點一次祭壇，跳出一頁可以換的獎勵。</span></p>
+<div class='card rt-wallet' id='rtWallet'></div>
+<p class='note'>點這一頁__FAV__裡看到的，再填它要多少貢禮。</p><div id='rtOmens' class='cx-chips'></div>
 <div id='rtCart'></div><div id='rtPlan' aria-live='polite'></div>__PRICES__</section>
+<section class='rt-pane' data-p='map'><p class='see'><b>你會看到</b><span>還沒進圖，在倉庫挑換界石和__TAB__的時候。</span></p>
+<div id='rtScen' class='ex-seg big'></div><div class='two rt-two' id='rtMods'></div></section>
+<section class='rt-pane' data-p='tree'><p class='see'><b>你會看到</b><span>輿圖天賦裡有祭祀的點數可以點。還沒有：照輿圖右側的任務去凱爾塔斯。</span></p>
+<div id='rtGoal' class='ex-seg big'></div><div id='rtNodes'></div>
+<div class='two rt-two'><div class='card' id='rtInvig'></div><div class='card' id='rtWoe'></div></div></section>
 <div id='cxToast' role='status'></div>"""
+
+
+def quick(omens, xd):
+    """30 秒看懂；最後一格帶今天最貴、成交量夠的預兆。"""
+    from site_builder import price
+    top = next((o for o in omens if o["div"] and not o["thin"]), None)
+    last = (f"預兆。今天最貴：<strong>{E(top['tw'])}</strong> {price(top['div'], xd)}" if top
+            else "預兆，像削切、廢止、抺除之兆")
+    return quick30("ritual", [
+        ("ritual/altar", "地圖裡看到什麼", "3–4 座祭壇，畫面正下方寫還剩幾座"),
+        ("ritual/head", "你要做什麼", "清掉祭壇旁的怪，點祭壇，怪復活後在圈內再殺一次"),
+        ("ritual/altar-done", "會拿到什麼", f"{T('貢禮')}。全部打完後點祭壇，用它換{T('預兆')}和傳奇"),
+        ("ritual/" + (top["ico"] if top else "omen-of-whittling"), "值錢的是哪個", last),
+    ])
 
 
 def ritual_body(ctx):
@@ -176,9 +212,9 @@ def ritual_body(ctx):
     xd, by = ctx.get("ex_per_div") or 0, {r["en"]: r for r in ctx.get("rows") or []}
     omens = omen_rows(by)
     rules = "".join(f"<li>{_i(ico)}<span>{t}</span></li>" for ico, t in [
-        ("altar", "一張圖 3–4 座；<b>全部打完</b>才能開商店。"),
-        ("head", "圈內殺過的怪，之後<b>每一座</b>都會再復活一次：值錢的怪越早拉進圈內殺越好。"),
-        ("audience", "貢禮<b>帶不到下一張圖</b>，離開前花完或上貢。"),
+        ("altar", "先清掉祭壇旁的怪再點祭壇；一張圖 3–4 座，<b>全部打完</b>才能開商店。"),
+        ("head", "圈內殺過的怪，之後<b>每一座</b>都會再復活一次：頭目、稀有怪越早拉進圈內殺越好。"),
+        ("audience", f"{T('貢禮')}<b>帶不到下一張圖</b>，離開前花完或{T('上貢')}。"),
     ])
     altars = ("<details class='ex-more'><summary>祭壇種類</summary>"
               + _tbl(["種類", "場地效果"], [[f"<b>{E(n)}</b>", E(d)] for n, d in ALTARS], "atl") + "</details>")
@@ -197,7 +233,7 @@ def ritual_body(ctx):
         prices += ("<p class='note'>1.0.0 起已無法取得，市場上是舊貨：" + "、".join(E(r["tw"]) for r in gone) + "。</p>")
     prices = f"<details class='ex-more'><summary>今天的預兆與門票價格</summary>{prices}</details>" if prices else ""
     notes = ("<details class='ex-more'><summary>來源、怎麼算的、哪些不確定</summary><ul class='tips'>"
-             "<li>天賦、碑牌詞綴、預兆的文字與數值：PoE2DB 正體中文站。天賦順序：Gamerch 與 Maxroll 的 1.0 建議；天賦樹的連線與總點數沒查到，順序只代表優先度。</li>"
+             "<li>「30 秒看懂」和名詞說明：惡魔貓祭祀攻略（0.5.5）、Maxroll 與 Gamerch（1.0）、PoE2DB 預兆頁。</li><li>天賦、碑牌詞綴、預兆的文字與數值：PoE2DB 正體中文站。天賦順序：Gamerch 與 Maxroll 的 1.0 建議；天賦樹的連線與總點數沒查到，順序只代表優先度。</li>"
              "<li>重骰基本 1 次、每次 1,000 貢禮：惡魔貓（0.5.5）與 Gamerch（1.0）。重骰後要留多少：Maxroll 建議 1,000–1,500，惡魔貓建議 2,000，預設取 1,500，可以自己改。</li>"
              "<li>商店建議：扣掉「重骰費＋保留」後，在剩下的貢禮內挑總價最高的組合；買不起但夠貴的建議推遲。只比今天的市價，不含你自己要用的價值。標「成交少」的（成交量低於 50）價格不可靠，買或推遲前先到市集確認。</li>"
              "<li><b>未確認</b>：每個恩惠的貢禮價格、推遲要付幾成、覲見國王要上貢多少、各預兆的出現機率，都沒有公開數值，所以不估每小時收益。</li>"
@@ -211,10 +247,11 @@ def ritual_body(ctx):
                     ("惡魔貓 0.5.5", DEVILCAT), ("惡魔貓 1.0 正則", DEVILCAT_RX))
              + f"<p class='note src'>檢查到版本 {CHECKED}。</p></details>")
     data = json.dumps(tool_data(ctx, omens), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    tool = TOOL.replace("__RULES__", rules).replace("__ALTARS__", altars).replace("__PRICES__", prices)
+    tool = (TOOL.replace("__RULES__", rules).replace("__ALTARS__", altars).replace("__PRICES__", prices)
+            .replace("__FAV__", T("恩惠")).replace("__TAB__", T("祭祀碑牌")))
     return ("<link rel='stylesheet' href='atlas-ritual.css'>" + _crumb("祭祀")
-            + f"<h1 class='ex-h'>{_i('ritual', 'lg')}祭祀</h1>" + tool + notes
+            + f"<h1 class='ex-h'>{_i('ritual', 'lg')}祭祀</h1>" + quick(omens, xd) + tool + notes
             + f"<script>const RT={data};</script><script src='atlas-ritual.js'></script>")
 
 
-GUIDE = ("Ritual", "atlas-ritual.html", "祭祀", ritual_body, "天賦、碑牌搜尋、祭壇順序、商店貢禮怎麼花，四步決策工具")
+GUIDE = ("Ritual", "atlas-ritual.html", "祭祀", ritual_body, "先開哪座祭壇、商店貢禮怎麼花、開圖前帶什麼、天賦怎麼點")

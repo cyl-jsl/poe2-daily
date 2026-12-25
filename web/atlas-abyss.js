@@ -12,6 +12,7 @@
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('ab') || '{}') || {}; } catch { saved = {}; }
   const save = () => { try { localStorage.setItem('ab', JSON.stringify(saved)); } catch { /* 無痕模式 */ } };
+  const tm = (name, text) => { const s = el('span', 'tm', text || name); s.tabIndex = 0; s.dataset.tip = AB.tip[name]; return s; };
   const P = AB.p, price = en => P[en] ? P[en].t : '';
   const money = d => d >= 1 ? `${d.toFixed(1)} 神聖石` : `${(d * AB.xd).toFixed(d * AB.xd >= 10 ? 0 : 1)} 崇高石`;
 
@@ -47,7 +48,7 @@
   function show(s) {
     document.querySelectorAll('.ab-steps button').forEach(b => { b.classList.toggle('on', b.dataset.s === s); b.setAttribute('aria-selected', b.dataset.s === s); });
     document.querySelectorAll('.ab-pane').forEach(p => { p.hidden = p.dataset.p !== s; });
-    saved.step = s; save();
+    saved.tab = s; save();
   }
   document.querySelectorAll('.ab-steps button').forEach(b => { b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(b.dataset.s)); });
 
@@ -63,7 +64,8 @@
     const best = rows.filter(r => r.v).sort((a, b) => b.v - a.v)[0];
     const box = el('div', 'ab-box');
     const h = el('div', 'ab-row');
-    h.append(ico('t-AbyssNotable1', 'ex-i lg'), el('b', '', '力量平衡選哪個勢力'));
+    const ft = el('b'); ft.append(tm('力量平衡'), '選哪個', tm('勢力'));
+    h.append(ico('t-AbyssNotable1', 'ex-i lg'), ft);
     if (best) h.append(el('b', 'ab-verdict', `今天：${best.f.n}`));
     box.append(h);
     rows.forEach(r => {
@@ -195,7 +197,8 @@
     const m = AB.mm.find(x => x.n === mm);
     if (!m) return $('abMmOut').replaceChildren();
     const box = el('div', 'ab-box'), h = el('div', 'ab-row');
-    h.append(el('b', 'ab-mmn', m.n), el('span', 'ab-kind ' + m.k, m.k === 'l' ? '巫妖詞綴' : '深淵詞綴'));
+    const kind = el('span', 'ab-kind ' + m.k); kind.append(tm(m.k === 'l' ? '巫妖詞綴' : '深淵詞綴'));
+    h.append(el('b', 'ab-mmn', m.n), kind);
     if (m.en) h.append(el('small', 'muted', m.en));
     box.append(h, el('p', '', m.d));
     if (m.do) { const p = el('p', 'ab-do'); p.append(el('b', '', '→ '), m.do); box.append(p); }
@@ -262,7 +265,7 @@
   function bones() {
     const all = AB.bones.flatMap(b => AB.tiers.map(t => P[`${t.en} ${b.en}`]?.d || 0)), top = Math.max(0, ...all);
     const g = el('div', 'ab-bones');
-    g.append(el('span'), ...AB.tiers.map(t => { const s = el('span', 'ab-th'); s.append(el('b', '', t.n)); if (t.lim) s.append(el('small', 'muted', t.lim)); return s; }));
+    g.append(el('span'), ...AB.tiers.map(t => { const s = el('span', 'ab-th'), tb = el('b'); tb.append(t.en === 'Ancient' ? tm('古老') : t.n); s.append(tb); if (t.lim) s.append(el('small', 'muted', t.lim)); return s; }));
     AB.bones.forEach(b => {
       const h = el('span', 'ab-bh'); h.append(el('b', '', b.n), el('small', 'muted', b.use)); g.append(h);
       AB.tiers.forEach(t => {
@@ -282,7 +285,7 @@
   }
   const hs = saved.hit || { pool: 12, want: 1, echo: false, bone: 'Ancient Jawbone', light: false };
   function hitBox() {
-    const box = $('abHit'), row = (label, node) => { const r = el('div', 'ab-row'); r.append(el('span', 'ab-grow', label), node); return r; };
+    const box = $('abHit'), row = (label, node) => { const r = el('div', 'ab-row'), l = el('span', 'ab-grow'); l.append(...[].concat(label)); r.append(l, node); return r; };
     const out = el('div', 'ab-hit'), a = el('div', 'cx-num'), b = el('div', 'cx-num');
     const sel = el('select'); sel.setAttribute('aria-label', '骨頭');
     AB.tiers.forEach(t => AB.bones.forEach(bn => { const o = el('option', '', `${t.n}的${bn.n}${price(`${t.en} ${bn.en}`) ? '　' + price(`${t.en} ${bn.en}`) : ''}`); o.value = `${t.en} ${bn.en}`; sel.append(o); }));
@@ -301,7 +304,7 @@
     stepper(a, () => hs.pool, v => { hs.pool = v; calc(); }, 3, 60);
     stepper(b, () => hs.want, v => { hs.want = v; calc(); }, 1, 20);
     sel.addEventListener('change', () => { hs.bone = sel.value; calc(); });
-    box.replaceChildren(row('骨頭', sel), row('這個部位的褻瀆詞綴有幾種', a), row('其中幾種你能接受', b),
+    box.replaceChildren(row('骨頭', sel), row(['這個部位的', tm('褻瀆詞綴'), '有幾種'], a), row('其中幾種你能接受', b),
       chk(`用深淵迴響之兆重骰一次${price('Omen of Abyssal Echoes') ? '（' + price('Omen of Abyssal Echoes') + '）' : ''}`, 'echo', 'o-echo'),
       chk(`沒中就用光明之兆＋無效石洗掉再來${price('Omen of Light') ? '（' + price('Omen of Light') + '，無效石另計）' : ''}`, 'light', 'o-light'), out,
       el('p', 'note', '假設每種詞綴機率一樣。褻瀆過的物品不能再褻瀆，沒中要先洗掉或換一件。'));
@@ -310,5 +313,5 @@
 
   window.abyss = { atLeast, build, slots, hit };   // 給測試用
   factions(); tree(); mods(); monsters(); depth(); bones(); hitBox();
-  show(saved.step || '1');
+  show(saved.tab || document.querySelector('.ab-steps button').dataset.s);   // 預設第一個分頁
 })();

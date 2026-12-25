@@ -516,5 +516,5 @@
 
   window.expedition = { solve, build, atLeast, islandScore, detect };   // 給測試用
   rumours(); verdict(); mods(); settings(); result();
-  show(saved.step || '1');
+  show(saved.step || '3');
 })();

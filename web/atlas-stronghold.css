@@ -31,4 +31,4 @@
 .sh-rx{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere;min-width:0}
 .sh-pane .cx-link{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}
 .ex-h small{font-size:15px;font-weight:400}
-@media(max-width:480px){.sh-steps button{font-size:13.5px;padding:9px 0}.sh-in{width:100px}.sh-box{padding:10px 12px}.sh-bi{width:32px;height:32px}.sh-c{min-width:0;margin-left:auto}.sh-b .sh-grow{flex:1 1 calc(100% - 46px)}.sh-chk .sh-grow{flex-basis:calc(100% - 96px)}.sh-b .sh-k{margin-left:42px}.sh-pts{margin-left:0;width:100%}}
+@media(max-width:480px){.sh-steps button{font-size:12.5px;padding:8px 3px;white-space:normal;line-height:1.3}.sh-in{width:100px}.sh-box{padding:10px 12px}.sh-bi{width:32px;height:32px}.sh-c{min-width:0;margin-left:auto}.sh-b .sh-grow{flex:1 1 calc(100% - 46px)}.sh-chk .sh-grow{flex-basis:calc(100% - 96px)}.sh-b .sh-k{margin-left:42px}.sh-pts{margin-left:0;width:100%}}

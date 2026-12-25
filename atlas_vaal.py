@@ -6,7 +6,7 @@
 import html
 import json
 
-from atlas_pages import MODS, _crumb, _src
+from atlas_pages import MODS, _crumb, _src, quick30, term
 
 CHECKED = "1.0.1 Hotfix 5（2026-12-25）"
 I = "icons/vaal/"
@@ -272,15 +272,28 @@ def _i(name, cls="ex-i"):
     return f"<img class='{cls}' src='{I}{name}.webp' alt='' loading='lazy'>"
 
 
+T_CRY = term("充能水晶", "啟動瓦爾烽塔得到。6 顆可以啟動一次神廟主控台，最多存 60 顆。")
+T_HUB = term("瓦爾遺跡", "輿圖起點東北方的據點地圖，神廟主控台和神廟大門都在這裡。")
+T_CON = term("主控台", "瓦爾遺跡裡的裝置：在格子上放房間卡，開啟、關閉神廟。")
+T_PATH = term("路徑", "只負責連接的房間，有 2、3、4 個出口三種。")
+T_TIER = term("階級", "房間有 1–3 階，點天賦後可到 4 階。階級越高，加成越大、裝置越好。")
+T_MED = term("聖徽", "神廟裡的頭目和小頭目會掉的道具，在主控台上用來改房間或重抽房間卡。")
+T_UNS = term("不穩定", "被標記的房間，下次離開神廟後會永久消失。")
+T_ARC = term("建築師", "皇家建築師．賽匹卡托，神廟裡的頭目。他的房間位置隨機，打倒後可以放限制房間。")
+T_RES = term("限制房間", "獎勵房間，只能在擊敗建築師後用他的主控台放。")
+T_DEV = term("裝置", "房間裡的工藝台。可以當場對物品使用，大多也能直接拿走變成通貨。")
+T_OWN = term("區域擁有者", "開這張圖或這座神廟的人。")
+
 TOOL = f"""<div class='va-steps' role='tablist'>
-<button data-s='1'>{_i('quest')}水晶</button><button data-s='2'>{_i('t-AlvaNotable3')}天賦</button>
-<button data-s='3'>{_i('r-generator')}蓋廟</button><button data-s='4'>{_i('temple')}闖關</button>
-<button data-s='5'>{_i('r-atziri')}頭目</button><button data-s='6'>{_i('c-architect')}掉落</button></div>
+<button data-s='1'>{_i('quest')}遇到烽塔</button><button data-s='2'>{_i('r-generator')}蓋廟畫面</button>
+<button data-s='3'>{_i('temple')}進神廟</button><button data-s='4'>{_i('r-atziri')}打頭目</button>
+<button data-s='5'>{_i('c-architect')}撿到東西</button><button data-s='6'>{_i('t-AlvaNotable3')}點天賦</button></div>
 
 <section class='va-pane' data-p='1'>
+<p class='see'><b>你會看到</b>小地圖上出現瓦爾烽塔的圖示，烽塔旁邊守著一群怪。</p>
 <ol class='va-flow va-seq'>
-<li>{_i('quest','ex-i lg')}<b>瓦爾烽塔</b><small>殺光被烽塔影響的怪，再走近烽塔。升起瓦爾寶箱，給 1 顆充能水晶。</small></li>
-<li>{_i('temple','ex-i lg')}<b>瓦爾遺跡</b><small>輿圖起點東北方。每 6 顆水晶啟動一次主控台，最多存 60 顆。</small></li></ol>
+<li>{_i('quest','ex-i lg')}<b>瓦爾烽塔</b><small>殺光被烽塔影響的怪，再走近烽塔。升起瓦爾寶箱，給 1 顆{T_CRY}。</small></li>
+<li>{_i('temple','ex-i lg')}<b>{T_HUB}</b><small>輿圖起點東北方。每 6 顆水晶啟動一次{T_CON}，最多存 60 顆。</small></li></ol>
 <div class='va-box'><div class='va-row'><span>手上水晶</span><div class='cx-num' id='vaCry'></div>
 <span>碑牌額外水晶 %</span><div class='cx-num' id='vaCryP'></div></div><div id='vaCryOut' class='va-out' aria-live='polite'></div></div>
 <div class='va-box'><div class='va-row'>{_i('r-access')}<span>水晶來源的區域等級</span><div class='cx-num' id='vaLv'></div>
@@ -288,27 +301,25 @@ TOOL = f"""<div class='va-steps' role='tablist'>
 <div id='vaLvOut' class='va-out' aria-live='polite'></div></div>
 <div class='va-row'><span>{_i('tablet')}換界石有幾條詞綴</span><div class='cx-num' id='vaWsN'></div><b id='vaSlots' class='va-verdict'></b></div>
 <div class='two' id='vaMods'></div>
-<p class='note'>組隊：副本擁有者必得水晶，其他隊友各 50%。水晶、聖徽、神廟進度每個角色分開。</p></section>
+<p class='note'>組隊：副本擁有者必得水晶，其他隊友各 50%。水晶、{T_MED}、神廟進度每個角色分開。</p></section>
 
 <section class='va-pane' data-p='2'>
-<div class='va-row'><span class='muted'>想要</span><div id='vaGoal' class='ex-seg'></div><b id='vaPts' class='va-pts'></b></div>
-<div id='vaTree' class='va-tree'></div>
-<p class='note'>天賦點：完成瓦爾遺跡附近的地圖；每次以區域擁有者擊敗阿茲里再 6 點。</p></section>
-
-<section class='va-pane' data-p='3'>
+<p class='see'><b>你會看到</b>在瓦爾遺跡點主控台，跳出 9×9 的格子和 6 張房間卡。</p>
 <ul class='va-rules'>
-<li>{_i('r-generator')}每次啟動給 6 張房間卡，約一半是路徑。至少放 1 張才能開，沒放的作廢。</li>
+<li>{_i('r-generator')}每次啟動給 6 張房間卡，約一半是{T_PATH}。至少放 1 張才能開，沒放的作廢。</li>
 <li>{_i('r-garrison')}房間只能放在路徑旁，或放在會跟它互動的房間旁。路徑不能旋轉，放下後會自動接上四周。</li>
-<li>{_i('r-architect')}9×9 格。建築師之室位置隨機，阿茲里的密室在入口對面。</li></ul>
+<li>{_i('r-architect')}9×9 格。{T_ARC}之室位置隨機，阿茲里的密室在入口對面。</li>
+<li>{_i('m-levelup')}相鄰特定房間會升{T_TIER}。下面選一張卡，看它該放在誰旁邊。</li></ul>
 <h3 class='va-h3'>抽到哪張房間卡</h3><div id='vaRooms' class='cx-chips'></div><div id='vaRoomOut' aria-live='polite'></div>
 <h3 class='va-h3'>聖徽怎麼用</h3><div id='vaMed'></div>
 <p class='note'>最多帶 6 個，帳號共用。每間房間只能套一個聖徽。神廟開著的時候不能對房間用聖徽。</p></section>
 
-<section class='va-pane' data-p='4'>
+<section class='va-pane' data-p='3'>
+<p class='see'><b>你會看到</b>放完卡按「執行神廟」，走進神廟大門，門廳通往你剛才排的房間。</p>
 <ol class='va-flow va-seq'>
-<li>{_i('temple','ex-i lg')}<b>進去</b><small>每次進入會隨機標記一批房間「不穩定」，下次離開後消失。</small></li>
+<li>{_i('temple','ex-i lg')}<b>進去</b><small>每次進入會隨機標記一批房間「{T_UNS}」，下次離開後消失。</small></li>
 <li>{_i('r-commander','ex-i lg')}<b>清房間</b><small>門會關到打完。死掉或回檢查點，怪的血量不會重置。</small></li>
-<li>{_i('c-architect','ex-i lg')}<b>裝置</b><small>當場用，或拿走變成通貨。只有神廟擁有者能用。</small></li>
+<li>{_i('c-architect','ex-i lg')}<b>{T_DEV}</b><small>當場用，或拿走變成通貨。只有神廟擁有者能用。</small></li>
 <li>{_i('r-architect','ex-i lg')}<b>頭目最後打</b><small>死在建築師或阿茲里房會換新副本，其他房間的內容消失。</small></li>
 <li>{_i('m-lock','ex-i lg')}<b>關閉神廟</b><small>出來後在主控台按。約 10% 房間消失；打過建築師約 30%；打過阿茲里大部分消失。</small></li></ol>
 <h3 class='va-h3'>裝置：用還是拿走</h3><div id='vaDev'></div>
@@ -318,9 +329,10 @@ TOOL = f"""<div class='va-steps' role='tablist'>
 <li>{_i('r-corruption')}3 階以上的腐化之室、奇術師、鍊金實驗室、獻祭之室：裝置用了（或拿走）就不穩定。藏寶庫開了中央寶庫也是。</li>
 <li>{_i('r-garrison')}被刪掉但還連著別的房間的，會變成普通路徑。排成一長條保不住前面的房間。</li></ul></section>
 
-<section class='va-pane' data-p='5'>
+<section class='va-pane' data-p='4'>
+<p class='see'><b>你會看到</b>神廟地圖上，你的路徑接到了建築師之室或阿茲里的密室。</p>
 <h3 class='va-h3'>{_i('r-architect')}皇家建築師．賽匹卡托</h3>
-<p class='note'>打完開 3 個寶箱，並可在主控台從 6 張限制房間卡裡挑著放。只能放在指定的格子（多在外圈），格子可能不夠放完。</p>
+<p class='note'>打完開 3 個寶箱，並可在主控台從 6 張{T_RES}卡裡挑著放。只能放在指定的格子（多在外圈），格子可能不夠放完。</p>
 <div id='vaRest'></div>
 <h3 class='va-h3'>{_i('r-atziri')}豔紅女王．阿茲里：現在能打嗎</h3><div id='vaAtz' class='va-box'></div>
 <ul class='va-rules'>
@@ -329,8 +341,34 @@ TOOL = f"""<div class='va-steps' role='tablist'>
 <h3 class='va-h3'>阿茲里的寶庫必出一件</h3><div id='vaVault'></div>
 <p class='note'>機率是 poe2wiki 的社群統計（0.4.0，100 次），不是官方數字。</p></section>
 
-<section class='va-pane' data-p='6'><div id='vaLoot'></div></section>
+<section class='va-pane' data-p='5'>
+<p class='see'><b>你會看到</b>背包裡多了沒看過的神廟通貨，或站在裝置前不知道該用還是拿走。</p>
+<div id='vaLoot'></div></section>
+<section class='va-pane' data-p='6'>
+<p class='see'><b>你會看到</b>打開輿圖天賦樹，裡面有一棵瓦爾命途專屬的天賦樹。</p>
+<div class='va-row'><span class='muted'>想要</span><div id='vaGoal' class='ex-seg'></div><b id='vaPts' class='va-pts'></b></div>
+<div id='vaTree' class='va-tree'></div>
+<p class='note'>天賦點：完成瓦爾遺跡附近的地圖；每次以{T_OWN}擊敗阿茲里再 6 點。</p></section>
 <div id='cxToast' role='status'></div>"""
+
+
+def quick(ctx):
+    """30 秒看懂：最後一格帶今天最貴的掉落。"""
+    from site_builder import price
+    xd = ctx.get("ex_per_div") or 0
+    by = {r["en"]: r for r in ctx.get("rows") or [] if r.get("div")}
+    top = max(((by[en], i, src) for en, i, src in LOOT if en in by), key=lambda x: x[0]["div"], default=None)
+    if top:
+        r, ico, src = top
+        last = ("vaal/" + ico, f"今天最貴：{html.escape(r['tw'])} {price(r['div'], xd)}，來自{html.escape(src.split('；')[0])}。")
+    else:
+        last = ("vaal/c-architect", "神廟通貨，和阿茲里寶庫裡的族裔輔助寶石。")
+    return quick30("vaal", [
+        ("vaal/quest", "地圖裡看到什麼", "小地圖出現瓦爾烽塔圖示，烽塔旁守著一群怪。"),
+        ("vaal/temple", "你要做什麼", "殺光怪、走近烽塔拿水晶；集滿 6 顆到瓦爾遺跡蓋神廟再進去打。"),
+        ("vaal/r-rw-currency", "會拿到什麼", "烽塔給瓦爾寶箱；神廟房間給通貨、傳奇和工藝裝置。"),
+        (last[0], "值錢的是哪個", last[1]),
+    ])
 
 
 def vaal_body(ctx):
@@ -363,7 +401,7 @@ def vaal_body(ctx):
                     ("官方 1.0.1 Hotfix 5", "https://pathofexile2.com/community/post/26966"))
              + f"<p class='note src'>檢查到版本 {CHECKED}。</p></details>")
     return (_crumb("阿茲里的神廟") + "<link rel='stylesheet' href='atlas-vaal.css'>"
-            "<h1 class='ex-h'>阿茲里的神廟 <small class='muted va-sub'>瓦爾遺跡・瓦爾命途</small></h1>" + TOOL + notes
+            "<h1 class='ex-h'>阿茲里的神廟 <small class='muted va-sub'>俗稱瓦爾遺跡・瓦爾命途</small></h1>" + quick(ctx) + TOOL + notes
             + f"<script>const VA={data};</script><script src='atlas-vaal.js'></script>")
 
 

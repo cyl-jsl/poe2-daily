@@ -94,6 +94,10 @@
     box.append(el('button', '', '−', () => put(get() - 1)), inp, el('button', '', '+', () => put(get() + 1)));
   }
   const name = b => b.tw ? `${b.tw}` : b.en;
+  // 英文兵種旁的中文說明：照資料表的類型標籤翻
+  const TAG = { Human: '人類', Melee: '近戰', Ranged: '遠程', Lightweight: '輕型', Gargantuan: '巨型', Undead: '不死' };
+  const tagTw = u => u.tag.split(' ').map(t => TAG[t] || t).reverse().join('・');
+  const what = b => { const u = SH.u.find(x => x.b === b.en && x.f === b.f); return u ? `（${tagTw(u)}兵，戰力 ${u.p}）` : ''; };
   const kind = { U: '新兵種', P: '產速', T: '升階', C: '省花費' };
   const facName = k => (SH.fac.find(f => f.k === k) || {}).n || '';
 
@@ -132,13 +136,13 @@
     const r = el('div', 'sh-b'); r.append(ico(b.i, 'sh-bi'));
     const m = el('div', 'sh-grow'); const t = el('b', '', name(b));
     if (b.tw) t.append(el('small', 'muted', ` ${b.en}`));
-    m.append(t, el('small', 'sh-e', b.e)); r.append(m, el('span', `sh-k k${b.k}`, kind[b.k]), el('b', 'sh-c', b.c ? fmt(b.c) : '免費'));
+    m.append(t, el('small', 'sh-e', b.e + what(b))); r.append(m, el('span', `sh-k k${b.k}`, kind[b.k]), el('b', 'sh-c', b.c ? fmt(b.c) : '免費'));
     if (extra) r.append(extra);
     return r;
   }
   function buildings() {
     const next = $('shNext'), list = $('shList'); next.textContent = ''; list.textContent = '';
-    if (!saved.fac) { next.append(el('p', 'note', '先到 ① 選陣營。')); $('shProg').textContent = ''; return; }
+    if (!saved.fac) { next.append(el('p', 'note', '先到「第一次進據點」選陣營。')); $('shProg').textContent = ''; return; }
     const built = builtOf(), all = SH.b.filter(b => b.f === saved.fac), order = plan(saved.fac, built);
     const sup = Math.max(0, +saved.sup || 0), a = afford(order, sup), remain = order.reduce((s, b) => s + b.c, 0);
     $('shProg').textContent = `${built.length}／${all.length} 棟，全蓋完還要 ${fmt(remain)} 補給`;
@@ -176,12 +180,12 @@
     ['E', 'M', 'K', 'N', 'S'].forEach(f => {
       const us = pool.filter(u => u.f === f); if (!us.length) return;
       const g = el('optgroup'); g.label = facName(f) || (f === 'N' ? '無陣營（前哨）' : '桑古爾（前哨）');
-      us.forEach(u => g.append(new Option(`${u.en}｜戰力 ${u.p}`, u.en))); sel.append(g);
+      us.forEach(u => g.append(new Option(`${u.en}｜${tagTw(u)}｜戰力 ${u.p}`, u.en))); sel.append(g);
     });
     rows.forEach((r, i) => {
       const u = unit(r.en); if (!u) return;
       const row = el('div', 'sh-b'); if (u.i) row.append(ico(u.i, 'sh-bi'));
-      const m = el('div', 'sh-grow'); m.append(el('b', '', u.en), el('small', 'sh-e', `戰力 ${u.p}｜生命 ${fmt(u.life)}｜傷害 ${u.dmg}｜${u.tag}`));
+      const m = el('div', 'sh-grow'); m.append(el('b', '', u.en), el('small', 'sh-e', `${tagTw(u)}兵｜戰力 ${u.p}｜生命 ${fmt(u.life)}｜傷害 ${u.dmg}`));
       row.append(m);
       if (u.rk) {
         const sg = el('div', 'ex-seg');
@@ -204,7 +208,7 @@
       const short = need - p, c = saved.fac && cheapest(saved.fac, short, builtOf());
       v.append(el('p', 'sh-short', `還差 ${fmt(short)} 戰力。`));
       if (c) v.append(el('p', '', `堡壘最省：${c.u.en} × ${fmt(c.n)}，資料表金幣 ${fmt(c.gold)}`));
-      else if (saved.fac) v.append(el('p', 'muted', '堡壘招募：先到 ② 勾選已經蓋好的建築。'));
+      else if (saved.fac) v.append(el('p', 'muted', '堡壘招募：先到「手上有補給」勾選已經蓋好的建築。'));
       v.append(el('p', 'muted', `前哨招募：約 ${fmt(short * SH.opg)} 金幣（每點戰力 ${SH.opg}）`));
     }
   }
@@ -231,5 +235,5 @@
     $(id).value = saved[k] || ''; $(id).addEventListener('input', () => { saved[k] = +$(id).value || 0; save(); cmd(); });
   });
 
-  factions(); buildings(); tier(); army(); cmd(); go(saved.step || 1);
+  factions(); buildings(); tier(); army(); cmd(); go(1);
 })();

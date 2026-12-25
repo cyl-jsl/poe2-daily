@@ -70,6 +70,21 @@ def _crumb(name):
     return f"<nav class='crumb' aria-label='位置'><a href='atlas.html'>輿圖玩法</a><span>›</span><b>{E(name)}</b></nav>"
 
 
+def quick30(key, cells):
+    """頁面最上面的「30 秒看懂」。cells 是四格：(圖示路徑, 標題, 一句話)，
+    依序為「在地圖裡看到什麼 / 你要做什麼 / 會拿到什麼 / 值錢的是哪個」。看過可收起，瀏覽器會記住。"""
+    li = "".join(f"<li><img class='q30-i' src='icons/{E(i)}.webp' alt=''><b>{E(t)}</b><span>{d}</span></li>" for i, t, d in cells)
+    k = json.dumps("q30-" + key)
+    return (f"<details class='q30' id='q30' open><summary>30 秒看懂</summary><ol>{li}</ol></details>"
+            f"<script>(()=>{{const d=document.getElementById('q30'),k={k};try{{if(localStorage.getItem(k)==='0')d.open=false;"
+            f"d.addEventListener('toggle',()=>localStorage.setItem(k,d.open?'1':'0'))}}catch(e){{}}}})()</script>")
+
+
+def term(text, tip):
+    """專有名詞：滑過、點一下或鍵盤聚焦就顯示一句說明。"""
+    return f"<span class='tm' tabindex='0' data-tip='{E(tip)}'>{E(text)}</span>"
+
+
 # ── 探險決策工具的資料（畫面在 web/expedition.js）──
 # 傳言：(傳言, 島, 一句話, 類型, 寶箱型分數, 符文型分數)；類型 x=探險島、b:頭目名=頭目島、u=其他
 # 分數 5 最優先、4 高、3 中、2 看需求、1 低、0 不掉物品；頭目島的分數改用今天的回本場數算
@@ -160,12 +175,15 @@ def tool_data(ctx, bosses):
     }
 
 
-TOOL = """<div class='ex-steps' role='tablist'><button data-s='1'>① 開日誌</button><button data-s='2'>② 換界石與碑牌</button><button data-s='3'>③ 場內路線</button></div>
-<section class='ex-pane' data-p='1'><p class='note'>點這本日誌顯示的傳言。把背包物品拿起再放下，有時會多顯示第 4、5 條。</p>
+TOOL = """<div class='ex-steps' role='tablist'><button data-s='3'>① 地圖裡遇到探險</button><button data-s='1'>② 撿到探險日誌</button><button data-s='2'>③ 開圖前</button></div>
+<section class='ex-pane' data-p='1'><p class='see'><b>你會看到</b><span>在輿圖上用日誌時，會跳出一塊「未知的海域」木牌，上面寫著幾句__RUMOUR__。照著點下面同樣的句子。</span></p>
+<p class='note'>把背包物品拿起再放下，有時會多顯示第 4、5 條。</p>
 <div class='ex-row'><span class='muted'>打法</span><div id='exStyle' class='ex-seg'></div></div>
 <div id='exRum' class='cx-chips'></div><div id='exVerdict' aria-live='polite'></div>__PRICES__</section>
-<section class='ex-pane' data-p='2'><div id='exScen' class='ex-seg big'></div><div class='two' id='exMods'></div></section>
+<section class='ex-pane' data-p='2'><p class='see'><b>你會看到</b><span>倉庫裡一堆換界石和碑牌，不知道拿哪張。選你要打的內容，複製字串貼到倉庫搜尋（Ctrl+F），亮起來的就是能用的。</span></p>
+<div id='exScen' class='ex-seg big'></div><div class='two' id='exMods'></div></section>
 <section class='ex-pane' data-p='3'>
+<p class='see'><b>你會看到</b><span>地圖裡有個__DET__，周圍散著__REM__、寶箱和旗子。先別放炸藥，截一張圖貼進來，算好順序再放。</span></p>
 <div class='ex-bar'><div id='exTools' class='ex-seg'></div><label class='cp'>選截圖<input id='exFile' type='file' accept='image/*' hidden></label>
 <button class='cp' id='exAuto'>自動辨識</button><button class='cx-link' id='exUndo'>復原</button><button class='cx-link' id='exReset'>清空標點</button></div>
 <p class='note' id='exHint'>Ctrl+V 貼上截圖會自動標點；也可以選工具後在圖上點，拖曳移動，右鍵刪除。</p>
@@ -209,7 +227,16 @@ def expedition_body(ctx):
              + _src(("PoE2DB 探險", "https://poe2db.tw/tw/Expedition"), ("PoE2DB 島嶼傳言", RUMOURS_URL), ("Gamerch", GAMERCH),
                     ("Gamerch 遺物", REMNANT), ("惡魔貓 0.5.5", DEVILCAT), ("惡魔貓 1.0 正則", "https://devilcatpoe.com/leagues/tablet-regex-1-0"))
              + f"<p class='note src'>檢查到版本 {CHECKED}。</p></details>")
-    return (_crumb("探險") + "<h1 class='ex-h'>死境探險</h1>" + TOOL.replace("__PRICES__", prices) + notes
+    top = loot[0][0] if loot else None
+    cells = [("det", "地圖裡看到什麼", "一個引爆器，周圍散著發光的遺物、寶箱和旗子"),
+             ("bomb", "你要做什麼", "從引爆器一顆接一顆放炸藥，圈住想要的再引爆"),
+             ("logbook", "會拿到什麼", "炸出來的怪和寶箱會掉探險日誌，用日誌開大型探險島"),
+             ("flux", "值錢的是哪個", f"今天最貴：{E(top['tw'])}（{price(top['div'], xd)}）" if top else "熔劑、維里西姆和頭目掉的寶石")]
+    tool = (TOOL.replace("__PRICES__", prices)
+            .replace("__RUMOUR__", term("傳言", "每句傳言代表這本日誌會開出的一座島，例如「殞落群星……」是殞空荒原"))
+            .replace("__DET__", term("引爆器", "探險的起點；炸藥要從它開始，一顆接著一顆往外放，最後回來按它引爆"))
+            .replace("__REM__", term("遺物", "維里西姆遺物：被炸到後，它上面的符文會套用在之後炸出來的怪和寶箱上")))
+    return (_crumb("探險") + "<h1 class='ex-h'>死境探險</h1>" + quick30("expedition", cells) + tool + notes
             + f"<script>const EX={data};</script><script src='expedition.js'></script>")
 
 

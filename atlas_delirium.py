@@ -5,7 +5,7 @@
 """
 import json
 
-from atlas_pages import E, _crumb, _src
+from atlas_pages import E, _crumb, _src, quick30, term
 
 CHECKED = "1.0.1（2026-12-25）"
 DB = "https://poe2db.tw/tw/Delirium"
@@ -146,22 +146,82 @@ def tool_data(ctx):
     }
 
 
-TOOL = """<link rel='stylesheet' href='atlas-delirium.css'>
-<div class='dl-steps' role='tablist'><button data-s='1'>天賦</button><button data-s='2'>開圖</button><button data-s='3'>迷霧</button>
-<button data-s='4'>幻像異界</button><button data-s='5'>賣情感</button></div>
-<section class='dl-pane' data-p='1'><div id='dlNodeGoal' class='ex-seg'></div><div id='dlPts' class='dl-pts'></div><ol id='dlNodes' class='dl-nodes'></ol></section>
-<section class='dl-pane' data-p='2'><div id='dlScen' class='ex-seg big'></div><div class='two' id='dlMods'></div>
+# 專有名詞的一句說明（來源同頁尾：PoE2DB、Maxroll、Gamerch、poe2wiki）
+TIPS = {
+    "譫妄之鏡": "地圖裡的鏡子，穿過去就開始譫妄迷霧",
+    "裂鏡碎片": "迷霧裡地上的碎片，踩了會召怪或頭目",
+    "液態情感": "譫妄怪物掉的通貨，可以滴注在換界石上",
+    "幻像斷片": "譫妄怪物掉的通貨，300 個合成 1 張幻像異界",
+    "幻像異界": "7 波怪的挑戰，要放在譫妄程度 100% 以上的地圖才能打",
+    "滴注": "把液態情感用在換界石上，整張圖帶譫妄程度和額外加成",
+    "譫妄碑牌": "會在地圖內加入一面譫妄之鏡的碑牌，有使用次數",
+    "譫妄程度": "迷霧的強度 %，越高怪越強",
+    "宏偉之鏡": "輿圖上的特殊地圖，殺掉兩隻頭目後選一張圖當迷霧中心",
+}
+t = lambda name: term(name, TIPS[name])
+
+
+def _see(text):
+    return f"<p class='see'><b>你會看到</b><span>{text}</span></p>"
+
+
+# 分頁照實際遊玩順序：進圖怎麼打 → 掉落怎麼處理 → 開圖前帶什麼 → 進階 → 天賦
+def tool_html():
+    return ("""<link rel='stylesheet' href='atlas-delirium.css'>
+<div class='dl-steps' role='tablist'><button data-s='fog'>碰到鏡子</button><button data-s='loot'>撿到情感</button><button data-s='open'>開圖前</button>
+<button data-s='sim'>輿圖起霧</button><button data-s='tree'>點天賦</button></div>
+<section class='dl-pane' data-p='fog'>"""
+            + _see(f"地圖裡立著一面鏡子（{t('譫妄之鏡')}）。穿過去迷霧開始擴散、倒數開始，地上會出現{t('裂鏡碎片')}。")
+            + """<div id='dlRules' class='dl-rules'></div><div id='dlShardGoal' class='ex-seg'></div><div id='dlShards' class='dl-shards'></div>
+<div class='card dl-time'><h3>這張圖多賺幾秒</h3><div id='dlTime'></div><div id='dlTimeOut' class='dl-big' aria-live='polite'></div></div></section>
+<section class='dl-pane' data-p='loot'>"""
+            + _see(f"打完迷霧，背包裡多了{t('液態情感')}或{t('幻像斷片')}，要決定賣掉還是合成。")
+            + """<div class='card'><h3 id='dlSplH'></h3><div class='dl-row'><span class='muted'>手上斷片</span><div class='cx-num' id='dlSplN'></div></div>
+<div id='dlSplOut' aria-live='polite'></div></div><div id='dlSell'></div></section>
+<section class='dl-pane' data-p='open'>"""
+            + _see(f"回到藏身處，要開下一張圖：挑換界石和{t('譫妄碑牌')}，再決定要不要{t('滴注')}。")
+            + """<div id='dlScen' class='ex-seg big'></div><div class='two' id='dlMods'></div>
 <div class='card dl-ins'><h3 id='dlInsH'></h3><div id='dlInsGoal' class='ex-seg'></div>
 <div class='dl-row'><span class='muted'>每張圖預算</span><div class='cx-num' id='dlBudget'></div><span class='muted' id='dlBudgetU'>崇高石</span></div>
 <div id='dlSlots' class='dl-slots'></div><div id='dlInsOut' aria-live='polite'></div><div id='dlPick' class='dl-pick'></div></div></section>
-<section class='dl-pane' data-p='3'><div id='dlRules' class='dl-rules'></div><div id='dlShardGoal' class='ex-seg'></div><div id='dlShards' class='dl-shards'></div>
-<div class='card dl-time'><h3>這張圖多賺幾秒</h3><div id='dlTime'></div><div id='dlTimeOut' class='dl-big' aria-live='polite'></div></div></section>
-<section class='dl-pane' data-p='4'><div class='card'><h3 id='dlFogH'></h3>
+<section class='dl-pane' data-p='sim'>"""
+            + _see(f"輿圖上有一片迷霧蓋住好幾張圖（打過{t('宏偉之鏡')}之後），或手上有一張{t('幻像異界')}。")
+            + """<div class='card'><h3 id='dlFogH'></h3>
 <div class='dl-row'><input id='dlFog' type='range' min='0' max='200' step='5' aria-label='迷霧的譫妄程度'><b id='dlFogV'></b></div><div id='dlFogOut' aria-live='polite'></div></div>
-<div class='two'><div class='card'><h3 id='dlSplH'></h3><div class='dl-row'><span class='muted'>手上斷片</span><div class='cx-num' id='dlSplN'></div></div>
-<div id='dlSplOut' aria-live='polite'></div></div><div class='card'><h3 id='dlSimH'></h3><div id='dlSimOut'></div></div></div></section>
-<section class='dl-pane' data-p='5'><div id='dlSell'></div></section>
-<div id='cxToast' role='status'></div>"""
+<div class='card'><h3 id='dlSimH'></h3><div id='dlSimOut'></div></div></section>
+<section class='dl-pane' data-p='tree'>"""
+            + _see("打開輿圖天賦，譫妄那一棵有點數可以點。照順序勾，關鍵的先拿。")
+            + """<div id='dlNodeGoal' class='ex-seg'></div><div id='dlPts' class='dl-pts'></div><ol id='dlNodes' class='dl-nodes'></ol></section>
+<div id='cxToast' role='status'></div>""")
+
+
+ICON_OF = {en: "delirium/" + k for k, en, *_ in EMOTIONS + POTENT}
+ICON_OF.update({"Simulacrum": "delirium/simulacrum", "Simulacrum Splinter": "delirium/splinter"})
+
+
+def _money(div, xd):
+    if div >= 1 or not xd:
+        return f"{div:,.1f} 神聖石"
+    ex = div * xd
+    return f"{ex:,.1f} 崇高石" if ex >= 0.1 else f"{ex:.2f} 崇高石"
+
+
+def quick_cells(ctx):
+    """30 秒看懂的四格；最後一格帶今天最貴的譫妄掉落。"""
+    rows = [r for r in ctx.get("rows") or [] if r.get("type") == "Delirium" and r.get("div")]
+    if rows:
+        top = max(rows, key=lambda r: r["div"])
+        en = top.get("en", "")
+        icon = ICON_OF.get(en) or ICON_OF.get(en.replace("Ancient ", "", 1)) or "delirium/isolation"
+        last = (icon, "值錢的是哪個", f"今天最貴：{E(top.get('tw') or en)}，{_money(top['div'], ctx.get('ex_per_div') or 0)}。")
+    else:
+        last = ("delirium/isolation", "值錢的是哪個", "今天沒有價格資料，之後到「撿到情感」分頁看。")
+    return [
+        ("delirium/mirror", "地圖裡看到什麼", "地圖裡立著一面鏡子，叫譫妄之鏡。"),
+        ("delirium/boss", "你要做什麼", "穿過鏡子，跟著迷霧一路殺怪，別離開迷霧。"),
+        ("delirium/despair", "會拿到什麼", f"{t('液態情感')}和{t('幻像斷片')}，都能直接賣。"),
+        last,
+    ]
 
 
 def delirium_body(ctx):
@@ -181,8 +241,8 @@ def delirium_body(ctx):
              + _src(("PoE2DB 譫妄", DB), ("PoE2DB 譫妄碑牌", DB_TAB), ("PoE2DB 幻像斷片", DB_SPL), ("PoE2DB 幻像異界", DB_SIM), ("Maxroll", MAXROLL),
                     ("Metabot", METABOT), ("Gamerch", GAMERCH), ("Guides Factory", GF), ("poe2wiki 3 合 1", WIKI31), ("官方 1.0 patch notes", PATCH))
              + f"<p class='note src'>檢查到版本 {E(CHECKED)}。</p></details>")
-    return (_crumb("譫妄") + "<h1 class='ex-h'>譫妄</h1>" + TOOL + notes
+    return (_crumb("譫妄") + "<h1 class='ex-h'>譫妄</h1>" + quick30("delirium", quick_cells(ctx)) + tool_html() + notes
             + f"<script>const DL={data};</script><script src='atlas-delirium.js'></script>")
 
 
-GUIDE = ("Delirium", "atlas-delirium.html", "譫妄", delirium_body, "天賦、開圖滴注、迷霧碎片、幻像異界打或賣、情感合成，一步步決定")
+GUIDE = ("Delirium", "atlas-delirium.html", "譫妄", delirium_body, "碰到鏡子怎麼打、情感斷片賣或合成、開圖前帶什麼、幻像異界、天賦")

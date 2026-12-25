@@ -161,5 +161,5 @@
 
   bars(); map(); list(); quest(); marks();
   const sp = WR.silas.p; $('wrSilas').textContent = sp ? `今天 ${sp.t}。` : '';
-  go(saved.step || 1);
+  go(1);
 })();

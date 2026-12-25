@@ -176,3 +176,15 @@ section h3{font-weight:500;font-size:15px;margin:14px 0 6px;color:var(--muted,#9
 .nv-t{padding:10px 4px 4px;font-size:13px;color:var(--muted);background:none!important;pointer-events:none}.nv-t::after{display:none}.nv-t.on{color:var(--gold2)}
 .nv-m{display:flex!important;position:static;flex-wrap:wrap;gap:6px;border:0;box-shadow:none;background:none;padding:0;min-width:0}
 .nv-m a{background:var(--panel);border:1px solid var(--line);padding:9px 14px}.nv-m a.on{border-color:var(--gold)}}
+/* 30 秒看懂、名詞說明（各玩法頁共用） */
+.q30{margin:0 0 16px;background:linear-gradient(180deg,#1d1a12,#15161c);border:1px solid #3a3120;border-radius:14px;padding:10px 16px}
+.q30 summary{cursor:pointer;color:var(--gold2);font-weight:700;font-size:15px}.q30 ol{list-style:none;counter-reset:q;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 4px;padding:0}
+.q30 li{counter-increment:q;position:relative;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 60px;min-height:64px}
+.q30 li::before{content:counter(q);position:absolute;right:10px;top:6px;color:var(--muted);font-size:12px}
+.q30-i{position:absolute;left:10px;top:12px;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+.q30 li b{display:block;color:var(--gold2);font-size:13px;margin-bottom:2px}.q30 li span{font-size:15px;line-height:1.45}
+@media(max-width:900px){.q30 ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.q30 ol{grid-template-columns:minmax(0,1fr)}}
+.tm{border-bottom:1px dotted var(--gold);cursor:help;position:relative}
+.tm:hover::after,.tm:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:8;width:max-content;max-width:min(280px,80vw);background:#0b0c10;color:var(--text);border:1px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;line-height:1.5;white-space:normal;box-shadow:0 8px 24px #000b}
+.see{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border-left:3px solid var(--gold);background:#1a1810;border-radius:0 10px 10px 0;font-size:15px}.see b{color:var(--gold2);white-space:nowrap}
+@media(max-width:480px){.see{display:block}.see b{margin-right:8px}}

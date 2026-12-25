@@ -6,7 +6,7 @@
 import html
 import json
 
-from atlas_pages import E, MODS, _crumb, _src
+from atlas_pages import E, MODS, _crumb, _src, quick30, term
 
 CHECKED = "1.0.0c（2026-12-25）"
 I = "icons/abyss/"
@@ -167,7 +167,7 @@ def tool_data(ctx):
     return {
         "xd": xd, "p": prices, "omenTw": OMEN_TW, "ico": ICO, "any": OMENS_ANY,
         "tree": [{"n": n, "en": en, "i": i, "t": t, "g": g, "goals": goals, "opt": opt} for n, en, i, t, g, goals, opt in TREE],
-        "small": SMALL, "goals": [{"k": k, "n": n, "i": i} for k, n, i in GOALS],
+        "tip": TIPS, "small": SMALL, "goals": [{"k": k, "n": n, "i": i} for k, n, i in GOALS],
         "fac": [{"n": n, "chest": c, "bone": b, "omen": o, "mod": m} for n, c, b, o, m in FACTIONS],
         "mods": {"tab": TABLET, "ws": MODS["ws"]}, "on": {"tab": TABLET_ON, "ws": WS_ON},
         "mm": [{"n": n, "en": en, "from": f, "k": k, "d": d, "do": do, "loot": loot} for n, en, f, k, d, do, loot in MMODS],
@@ -181,34 +181,92 @@ def _i(name, cls="ex-i"):
     return f"<img class='{cls}' src='{I}{name}.webp' alt='' loading='lazy'>"
 
 
+# 名詞說明：poe2wiki（Abyss、Desecrated modifier、The Well of Souls、Omen、Precursor tablet）與 PoE2DB 的天賦原文
+TIPS = {
+    "裂縫": "地上的裂口，旁邊會有一群怪；殺掉附近的怪，裂縫就合起來並冒出深淵怪。",
+    "坑洞": "相連的裂縫全關後打開的大洞，湧出更多更強的深淵怪；殺光才會關閉。",
+    "深淵寶庫": "坑洞關閉後出現的寶箱，開出骨頭。",
+    "骨頭": "通貨。用在裝備上會加一條還沒揭露的褻瀆詞綴。",
+    "古老": "骨頭三個等級裡最高的一級。",
+    "褻瀆": "用骨頭替裝備加一條隱藏詞綴，再到靈魂之井三選一揭露。",
+    "褻瀆詞綴": "骨頭加在裝備上的詞綴；到靈魂之井揭露時三選一。",
+    "靈魂之井": "第二章的區域，輿圖上也有。在這裡揭露褻瀆詞綴，三選一。",
+    "預兆": "通貨。右鍵啟動後放背包，條件符合時自動消耗，保證某個做裝結果。",
+    "無盡深淵": "區域內最後一個深淵有機率開出的入口，進去打到終點的大寶庫。",
+    "巫妖詞綴": "名字帶柯戈、阿姆那姆、烏拉曼的稀有怪詞綴，殺掉有機率多掉預兆。",
+    "深淵詞綴": "深淵怪吸收附近被殺怪物的詞綴後，轉成的深淵版本。",
+    "碑牌": "開圖時和換界石一起放進地圖裝置，替這張圖加玩法；有使用次數。",
+    "換界石": "開地圖用的鑰匙。詞綴越多，能一起放的碑牌越多。",
+    "力量平衡": "深淵的輿圖天賦，讓你指定一般地圖裡遇到哪個深淵勢力。",
+    "勢力": "深淵怪分柯戈、阿姆那姆、烏拉曼三派。",
+    "輿圖天賦": "輿圖上的天賦樹。深淵的點數要打靈魂之井附近的地圖才拿得到。",
+}
+
+
+def _t(name, text=None):
+    return term(text or name, TIPS[name])
+
+
+def _see(text):
+    return f"<p class='see'><b>你會看到</b><span>{text}</span></p>"
+
+
 TOOL = f"""<div class='ab-steps' role='tablist'>
-<button data-s='1'>{_i('t-AbyssNotable1')}天賦</button><button data-s='2'>{_i('tablet')}開圖</button>
-<button data-s='3'>{_i('m-pit')}圖內</button><button data-s='4'>{_i('m-well')}深處</button><button data-s='5'>{_i('jaw-a')}掉落</button></div>
+<button data-s='3'>{_i('m-crack')}地上裂開</button><button data-s='4'>{_i('m-well')}掉進深處</button>
+<button data-s='5'>{_i('jaw-a')}撿到骨頭</button><button data-s='2'>{_i('tablet')}開圖前</button>
+<button data-s='1'>{_i('t-AbyssNotable1')}點天賦</button></div>
+
+<section class='ab-pane' data-p='3'>
+{_see(f"打圖時地上出現幾道裂縫，旁邊站著一群怪。小地圖上是 {_i('m-crack')} 這個圖示。")}
+<ol class='ab-flow ab-seq'>
+<li>{_i('m-crack','ex-i lg')}<b>{_t('裂縫')}</b><small>殺光裂縫上被弱化的怪，裂縫才會合起來。稀有、魔法怪別跳過：牠們的稀有度和詞綴會被深淵怪偷走。</small></li>
+<li>{_i('m-pit','ex-i lg')}<b>{_t('坑洞')}</b><small>通往坑洞的裂縫全關才會啟動，湧出一大波深淵怪，殺光才關閉。</small></li>
+<li>{_i('m-chest','ex-i lg')}<b>{_t('深淵寶庫')}</b><small>每個關閉的坑洞有機率出現，開{_t('骨頭')}。</small></li>
+<li>{_i('m-abyss','ex-i lg')}<b>最後一個深淵</b><small>只有區域內最後一個深淵有機率改開{_t('無盡深淵')}的入口。</small></li></ol>
+<p class='note'>地圖頭目、盜賊流亡者、精髓怪要在深淵旁自然生成才有深淵加成，拉過去沒用。</p>
+<h3 class='ab-h3'>稀有怪頭上的詞綴</h3><p class='note'>點你在怪物名字下面看到的那一條。</p>
+<div id='abMm' class='cx-chips'></div><div id='abMmOut' aria-live='polite'></div></section>
+
+<section class='ab-pane' data-p='4'>
+{_see("關掉地圖裡最後一個深淵後，原地多了一個通往無盡深淵的入口（不一定會有）。")}
+<div id='abDepth'></div></section>
+
+<section class='ab-pane' data-p='5'>
+{_see(f"背包裡多了{_t('骨頭')}或{_t('預兆')}，想知道哪個值錢、要留還是賣。")}
+<div id='abBones'></div><div id='abLoot'></div>
+<h3 class='ab-h3'>{_i('m-well')}{_t('靈魂之井')}：幾根骨頭才中</h3><div id='abHit' class='ab-box'></div></section>
+
+<section class='ab-pane' data-p='2'>
+{_see(f"要把{_t('換界石')}放進地圖裝置、旁邊還有空的{_t('碑牌')}格子的時候。")}
+<div class='ab-row'><span>{_i('tablet')}換界石有幾條詞綴</span><div class='cx-num' id='abWsN'></div><b id='abSlots' class='ab-verdict'></b></div>
+<div class='two' id='abMods'></div>
+<div class='ab-flow'><div>{_i('tablet-u','ex-i lg')}<b>始料未及的後果</b><small>傳奇碑牌：額外 14–18 道深淵、區域被深淵佔據，只能用 1 次</small></div></div></section>
 
 <section class='ab-pane' data-p='1'>
+{_see(f"打開{_t('輿圖天賦')}、深淵那一區有點數可以點的時候。")}
 <div class='ab-row'><span class='muted'>想刷</span><div id='abGoal' class='ex-seg'></div><b id='abPts' class='ab-pts'></b></div>
 <div id='abFac'></div><div id='abTree' class='ab-tree'></div>
 <p class='note'>北側、南側的天賦要先封閉輿圖上對應的深淵裂傷。全部 35 點：17 個小點＋18 個大點。</p></section>
-
-<section class='ab-pane' data-p='2'>
-<div class='ab-row'><span>{_i('tablet')}換界石有幾條詞綴</span><div class='cx-num' id='abWsN'></div><b id='abSlots' class='ab-verdict'></b></div>
-<div class='two' id='abMods'></div>
-<div class='ab-flow'><div>{_i('tablet-u','ex-i lg')}<b>始料未及的後果</b><small>額外 14–18 道深淵、區域被深淵佔據，只能用 1 次</small></div></div></section>
-
-<section class='ab-pane' data-p='3'>
-<ol class='ab-flow ab-seq'>
-<li>{_i('m-crack','ex-i lg')}<b>裂縫</b><small>殺光裂縫上被弱化的怪，裂縫才會合起來。稀有、魔法怪別跳過：牠們的稀有度和詞綴會被深淵怪偷走。</small></li>
-<li>{_i('m-pit','ex-i lg')}<b>坑洞</b><small>通往坑洞的裂縫全關才會啟動，湧出一大波深淵怪，殺光才關閉。</small></li>
-<li>{_i('m-chest','ex-i lg')}<b>深淵寶庫</b><small>每個關閉的坑洞有機率出現，開骨頭。</small></li>
-<li>{_i('m-abyss','ex-i lg')}<b>最後一個深淵</b><small>只有區域內最後一個深淵有機率改開無盡深淵的入口。</small></li></ol>
-<p class='note'>地圖頭目、盜賊流亡者、精髓怪要在深淵旁自然生成才有深淵加成，拉過去沒用。</p>
-<h3 class='ab-h3'>稀有怪頭上的詞綴</h3><div id='abMm' class='cx-chips'></div><div id='abMmOut' aria-live='polite'></div></section>
-
-<section class='ab-pane' data-p='4'><div id='abDepth'></div></section>
-
-<section class='ab-pane' data-p='5'><div id='abBones'></div><div id='abLoot'></div>
-<h3 class='ab-h3'>{_i('m-well')}靈魂之井：幾根骨頭才中</h3><div id='abHit' class='ab-box'></div></section>
 <div id='cxToast' role='status'></div>"""
+
+
+def quick_cells(ctx):
+    """30 秒看懂的四格；最後一格帶今天最貴的深淵掉落（創世之樹的變異鎖骨不是深淵掉的，不算）。"""
+    p = tool_data(ctx)["p"]
+    ico = {f"{t} {b}": f"{g}-{c}" for t, _a, c, _d in TIERS for b, _e, _f, g in BONES}
+    ico.update({x[0]: x[1] for x in LOOT if x[1]})
+    ico.update(ICO)
+    top = max((en for en in p if en != "Altered Collarbone"), key=lambda en: p[en]["d"], default=None)
+    if top:
+        last = (f"abyss/{ico.get(top, 'jaw-a')}", "值錢的是哪個", f"今天最貴：{E(p[top]['tw'])}，{E(p[top]['t'])}。")
+    else:
+        last = ("abyss/jaw-a", "值錢的是哪個", "今天沒有價格資料，到「撿到骨頭」看排序。")
+    return [
+        ("abyss/m-crack", "地圖裡看到什麼", f"地上有幾道{_t('裂縫')}，旁邊站著一群怪。"),
+        ("abyss/m-pit", "你要做什麼", f"殺光裂縫旁的怪，再清掉{_t('坑洞')}湧出的那一波。"),
+        ("abyss/m-chest", "會拿到什麼", f"{_t('深淵寶庫')}開出{_t('骨頭')}，稀有怪有機率掉{_t('預兆')}。"),
+        last,
+    ]
 
 
 def abyss_body(ctx):
@@ -223,6 +281,7 @@ def abyss_body(ctx):
              "<li>無盡深淵出現的基礎機率、寶庫出現機率、頭目與骷髏馬克的容器的掉落率都沒有公開。</li>"
              "<li>保存良好的脊椎（褻瀆換界石）自 0.4.0 起不再掉落，所以沒有列。始料未及的後果的掉落來源查不到。</li>"
              "<li>靈魂之井計算假設每個候選詞綴機率相同；PoE2DB 註明遊戲檔案查不到比重，實際會有偏差。</li>"
+             "<li>名詞說明（虛線底的字）：poe2wiki 的 Abyss、Desecrated modifier、The Well of Souls、Omen、Precursor tablet 條目。</li>"
              "<li>可放幾塊碑牌：poe2wiki（1–2 條 1 塊、3–5 條 2 塊、6 條以上 3 塊）。</li>"
              "<li>搜尋字串照 PoE2DB 的詞綴原文寫並測過，但還沒在遊戲裡貼過。換界石那一組沿用探險頁。</li>"
              "<li>maxroll、mobalytics、odealo 的攻略擋自動讀取，沒有對照到；Gamerch、devilcatpoe 沒有查。</li>"
@@ -231,11 +290,15 @@ def abyss_body(ctx):
                     ("PoE2DB 無盡深淵", "https://poe2db.tw/tw/Abyssal_Depths"), ("poe2wiki Abyss", "https://www.poe2wiki.net/wiki/Abyss"),
                     ("poe2wiki Preserved bone", "https://www.poe2wiki.net/wiki/Preserved_bone"),
                     ("poe2wiki Precursor tablet", "https://www.poe2wiki.net/wiki/Precursor_tablet"),
+                    ("poe2wiki Desecrated modifier", "https://www.poe2wiki.net/wiki/Desecrated_modifier"),
+                    ("poe2wiki The Well of Souls", "https://www.poe2wiki.net/wiki/The_Well_of_Souls"),
+                    ("poe2wiki Omen", "https://www.poe2wiki.net/wiki/Omen"),
                     ("官方 1.0.0 更新", "https://pathofexile2.com/community/post/683"),
                     ("官方 1.0.0c 更新", "https://pathofexile2.com/community/post/12865"))
              + f"<p class='note src'>檢查到版本 {CHECKED}。</p></details>")
-    return (_crumb("深淵") + "<link rel='stylesheet' href='atlas-abyss.css'><h1 class='ex-h'>深淵</h1>" + TOOL + notes
+    return (_crumb("深淵") + "<link rel='stylesheet' href='atlas-abyss.css'><h1 class='ex-h'>深淵</h1>"
+            + quick30("abyss", quick_cells(ctx)) + TOOL + notes
             + f"<script>const AB={data};</script><script src='atlas-abyss.js'></script>")
 
 
-GUIDE = ("Abyss", "atlas-abyss.html", "深淵", abyss_body, "天賦、碑牌搜尋字串、怪物詞綴、無盡深淵、骨頭今天哪根值錢")
+GUIDE = ("Abyss", "atlas-abyss.html", "深淵", abyss_body, "地上裂開怎麼打、怪物詞綴、無盡深淵、骨頭今天哪根值錢、碑牌搜尋字串、天賦")
