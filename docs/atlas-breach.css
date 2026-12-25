@@ -1,0 +1,60 @@
+/* 裂痕玩法頁（atlas_breach.py、atlas-breach.js）。class 一律 br- 開頭。 */
+.br-h{font-size:26px;margin:10px 0 14px;display:flex;align-items:center;gap:8px}
+.br-i{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:6px;filter:drop-shadow(0 1px 2px #000a);flex:none}
+.br-i.lg{width:32px;height:32px;vertical-align:-9px}.br-i.xl{width:44px;height:44px;margin:0}
+.br-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:64px;z-index:4}
+.br-steps button{background:none;border:0;border-radius:10px;color:var(--muted);font:inherit;font-size:14px;padding:7px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.br-steps button .br-i{width:28px;height:28px;margin:0}.br-steps button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.br-steps button.on{background:#241f14;color:var(--gold2);font-weight:700}.br-steps button:hover{color:var(--text)}
+.br-pane{margin:18px 0}.br-pane[hidden]{display:none}
+.br-row{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}.br-row>.muted{flex:none}
+.br-sub{font-size:17px;color:var(--gold2);margin:22px 0 8px;display:flex;align-items:center}
+.br-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.br-grid{grid-template-columns:minmax(0,1fr)}}
+/* 天賦樹 */
+.br-tree{background:radial-gradient(circle at 50% 100%,#221a2b,#0f1014 75%);border:1px solid #3a3120;border-radius:14px;padding:6px;touch-action:manipulation}
+.br-tree svg{display:block;width:100%;height:auto}
+.br-tree line{stroke:#3d3a45;stroke-width:5}.br-tree line.on{stroke:var(--gold2)}
+.br-node{cursor:pointer}.br-node circle{fill:#15161b;stroke:#55505f;stroke-width:4}
+.br-node.on circle{stroke:var(--gold2);fill:#2a2212}.br-node.sel circle{stroke:#fff}
+.br-node image{opacity:.55}.br-node.on image{opacity:1}.br-node.lock circle{stroke-dasharray:8 6}
+.br-node:focus{outline:none}.br-node:focus-visible circle{stroke:#fff}
+.br-pts{font-size:20px;font-weight:700;color:var(--gold2)}.br-pts.over{color:var(--down)}
+.br-picks{list-style:none;margin:0;padding:0}.br-picks li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}
+.br-picks li:first-child{border-top:0}.br-picks b{color:var(--gold2)}.br-picks small{display:block;color:var(--muted)}
+.br-picks .ex-seg{margin-top:6px}.br-picks .ex-seg button{font-size:13px;padding:5px 9px;text-align:left}
+.br-req{color:var(--warn);font-size:13px}
+/* 步驟清單 */
+.br-flow{list-style:none;margin:0;padding:0;counter-reset:br}
+.br-flow li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.br-flow li::before{counter-increment:br;content:counter(br);flex:none;width:24px;height:24px;border-radius:50%;background:#241f14;color:var(--gold2);font-weight:700;font-size:13px;display:grid;place-items:center}
+.br-flow li.done{opacity:.45}.br-flow li.done::before{content:'✓';background:#16301f;color:var(--up)}
+.br-flow li>div{flex:1;min-width:0}.br-flow small{display:block;color:var(--muted)}.br-flow .br-i{width:28px;height:28px;margin:0}
+.br-tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-left:6px;background:#241f14;color:var(--gold2);white-space:nowrap}
+.br-tag.new{background:#16301f;color:var(--up)}.br-tag.q{background:#3a2a10;color:var(--warn)}.br-tag.no{background:#3a1b18;color:var(--down)}
+/* 艾里絲技能 */
+.br-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.br-skill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;min-width:0}
+.br-skill .br-i{width:34px;height:34px;margin:0}.br-skill.sel{border-color:var(--gold);background:#241f14}
+.br-skill.k-loot{box-shadow:inset 3px 0 0 var(--up)}.br-skill.k-hard{box-shadow:inset 3px 0 0 var(--warn)}.br-skill.k-safe{box-shadow:inset 3px 0 0 #6fa8dc}.br-skill.k-dmg{box-shadow:inset 3px 0 0 #c35dff}
+.br-res{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.br-res ol{margin:6px 0;padding-left:22px}.br-res li{margin:6px 0}
+/* 催化劑與價格 */
+.br-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.br-cat h3{margin:0 0 6px;font-size:15px}.br-cat ul{list-style:none;margin:0;padding:0}
+.br-cat li{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.br-cat li span{flex:1;min-width:0}.br-cat li b{white-space:nowrap}.br-cat li.cut{color:var(--down)}.br-cat li.cut span{text-decoration:line-through}
+.br-cat li.top b{color:var(--gold2)}
+.br-big{font-size:22px;font-weight:700;color:var(--gold2)}
+.br-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.br-kv>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.br-kv small{display:block;color:var(--muted)}
+.br-fruits{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.br-fruit{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.br-fruit small{display:block;color:var(--muted)}
+.br-q{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line);margin:10px 0}
+.br-q i{display:block;height:100%}.br-q .a{background:#6b6257}.br-q .b{background:var(--gold)}.br-q .c{background:#c35dff}.br-q .d{background:#b8402f}
+.br-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}.br-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.br-num{width:64px;text-align:center}
+.br-src li{margin:5px 0}
+@media(max-width:640px){.br-steps{grid-template-columns:repeat(3,minmax(0,1fr));position:static}}
+@media(max-width:480px){.br-steps button{font-size:13px}.br-steps button .br-i{width:24px;height:24px}.br-skills{grid-template-columns:repeat(2,minmax(0,1fr))}.br-h{font-size:22px}}

@@ -1,0 +1,43 @@
+/* 譫妄玩法頁（atlas-delirium.html）專用，class 一律 dl- 開頭 */
+.dl-steps{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:64px;z-index:4}
+.dl-steps button{flex:1;min-width:0;background:none;border:0;border-radius:10px;color:var(--muted);font:inherit;font-size:15px;padding:9px 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.dl-steps button.on{background:#241f14;color:var(--gold2);font-weight:700}.dl-steps button:hover{color:var(--text)}
+.dl-steps .ex-i{width:26px;height:26px;margin:0;vertical-align:0}
+.dl-pane{margin:18px 0}.dl-pane[hidden]{display:none}.dl-pane>.card,.dl-pane>.two{margin-top:16px}
+.dl-pane .ex-seg button{display:inline-flex;align-items:center}
+.dl-q{display:inline-block;font-size:11.5px;line-height:1.5;padding:0 7px;border-radius:99px;background:#3a2a10;color:var(--warn);vertical-align:1px;white-space:nowrap}
+.dl-pts{margin:12px 0 4px}.dl-pts b{font-size:20px;color:var(--gold2)}.dl-pts .note{margin:6px 0 0}
+.dl-nodes{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.dl-node{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px}
+.dl-node.key{border-left-color:var(--gold)}.dl-node.done{opacity:.55}
+.dl-node label{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;cursor:pointer}
+.dl-node input{flex:none;min-width:0;width:20px;height:20px;margin-top:3px;accent-color:var(--gold)}
+.dl-nb{min-width:0;flex:1}.dl-nh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.dl-nh .ex-i{margin:0}
+.dl-ne{display:block;color:#c9c4b8;font-size:13.5px;margin-top:3px}
+.dl-req{font-size:12px;padding:1px 8px;border-radius:99px;background:#2a2433;color:#c4a8ff}
+.dl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}.dl-row input[type=range]{flex:1;min-width:0;padding:0}
+.dl-ins h3 small{font-weight:400}
+.dl-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.dl-slot{background:var(--bg);border:1px dashed var(--line);border-radius:12px;color:var(--muted);font:inherit;font-size:13.5px;padding:10px 6px;min-height:86px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.dl-slot.on{border-style:solid;border-color:#4a3c1e;background:#241f14;color:var(--text)}.dl-slot .ex-i{margin:0}.dl-slot small{color:var(--gold2)}
+.dl-big{font-size:20px;font-weight:700;color:var(--gold2);margin:8px 0}.dl-big .muted{font-size:14px;font-weight:400}
+.dl-bonus{list-style:none;margin:8px 0;padding:0}.dl-bonus li{margin:7px 0;font-size:14px}
+.dl-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.dl-emo{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:13.5px;padding:8px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:0 4px;text-align:left;align-items:center}
+.dl-emo:hover{border-color:var(--gold)}.dl-emo .ex-i{grid-row:span 2;margin:0 4px 0 0}.dl-emo b{font-weight:500}
+.dl-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:16px}
+.dl-rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.dl-shards{display:grid;gap:8px;margin-top:12px}
+.dl-shard{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.dl-shard .ex-i{flex:none;margin:0}.dl-sm{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.dl-sm .muted{flex-basis:100%;font-size:13.5px}
+.dl-v{display:inline-block;font-weight:700;border-radius:8px;padding:3px 12px;white-space:nowrap}
+.dl-v.go{background:#16301f;color:var(--up)}.dl-v.ok{background:#3a2a10;color:var(--warn)}.dl-v.no{background:#3a1b18;color:var(--down)}
+.card>.dl-v,#dlFogOut>.dl-v,#dlSplOut .dl-v{font-size:20px;padding:4px 16px;margin-top:6px}
+.dl-time .ex-chk .ex-i{margin:0}
+.dl-tbl td{white-space:nowrap}.dl-tbl td:first-child{white-space:normal;min-width:150px}
+@media(max-width:600px){
+  .dl-steps{top:56px}.dl-steps button{flex-direction:column;gap:2px;font-size:12.5px;padding:7px 2px}
+  .dl-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.dl-slot{font-size:12.5px}
+  .dl-pane .ex-seg{display:flex}.dl-pane .ex-seg button{flex:1 1 auto;justify-content:center;padding:8px 6px}
+  .dl-tbl th,.dl-tbl td{padding:8px}
+}
