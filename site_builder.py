@@ -17,7 +17,7 @@ NAV = [("今日行情", "index.html", [("index.html", "今日行情"), ("index.h
                                  ("index.html#uniques", "傳奇裝"), ("index.html#builds", "熱門職業"),
                                  ("index.html#streamers", "實況主"), ("history.html", "歷史")]),
        ("輿圖玩法", "atlas.html", [("atlas.html", "總覽")]),
-       ("工具", None, [("regex.html", "商人 regex"), ("valuer.html", "估價"), ("index.html#filter", "過濾器")]),
+       ("工具", None, [("regex.html", "商人 regex"), ("valuer.html", "估價"), ("ledger.html", "記帳"), ("index.html#filter", "過濾器")]),
        ("關於", None, [("feedback.html", "回饋"), ("system.html", "系統架構")])]
 TIER_CLASS = {"T0 頂級": "t0", "T1 高價": "t1", "T2 值得撿": "t2"}
 
@@ -213,6 +213,27 @@ VALUER_BODY = (
     "<script>const XD={XD};</script><script src='valuer.js'></script>")
 
 
+LEDGER_BODY = (
+    "<section class='hero'><h1>記帳</h1><p class='lead'>打完一輪，把掉落填進來，用今天行情算出你自己的每小時收益。"
+    "紀錄只存在這台瀏覽器。</p></section>"
+    "<section id='lg'><div class='lg-top'>"
+    "<label>玩法<select id='lg-m'></select></label>"
+    "<label>打了幾張<input id='lg-maps' type='number' min='1' inputmode='numeric'></label>"
+    "<label>花了幾分鐘<span><input id='lg-min' type='number' min='0' step='0.1' inputmode='decimal'><button class='cp' id='lg-timer'>計時</button></span></label>"
+    "<label>成本<input id='lg-cost' type='number' min='0' step='0.01' inputmode='decimal' placeholder='神聖石'></label>"
+    "<label>賣裝備等其他收入<input id='lg-extra' type='number' min='0' step='0.01' inputmode='decimal' placeholder='神聖石'></label></div>"
+    "<input id='lg-q' list='lg-dl' autocomplete='off' placeholder='輸入掉落物名稱，或在遊戲裡對物品按 Ctrl+C 後直接貼到這頁'><datalist id='lg-dl'></datalist>"
+    "<div id='lg-chips'></div><div id='lg-items'></div><div id='lg-sum'></div>"
+    "<div class='tools'><button class='cp' id='lg-save'>存這一輪</button><button class='cp' id='lg-clear'>清空</button><span class='muted' id='lg-msg'></span></div></section>"
+    "<section><h2>我的每小時收益</h2><div id='lg-log'></div></section>"
+    "<script>const XD={XD},MECHS={MECHS};</script><script src='ledger.js'></script>")
+
+
+def ledger_body(ctx):
+    mechs = [[k, g[1]] for k, g in atlas_pages.GUIDES.items()] + [["Other", "其他"]]
+    return LEDGER_BODY.replace("{XD}", str(ctx["ex_per_div"])).replace("{MECHS}", json.dumps(mechs, ensure_ascii=False))
+
+
 def history_html(site, updated):
     days = sorted((f[:10] for f in os.listdir(site) if f[:4].isdigit() and f.endswith(".html")), reverse=True)
     items = "".join(f"<li><a href='{d}.html'>{d}</a></li>" for d in days)
@@ -237,6 +258,8 @@ def publish(root, today, report_page, ctx, cfg):
         "style.css": open(os.path.join(here, "web", "style.css"), encoding="utf-8").read(),
         "valuer.js": open(os.path.join(here, "web", "valuer.js"), encoding="utf-8").read(),
         "valuer.html": page("估價", VALUER_BODY.replace("{XD}", str(ctx["ex_per_div"])), "估價", updated),
+        "ledger.js": open(os.path.join(here, "web", "ledger.js"), encoding="utf-8").read(),
+        "ledger.html": page("記帳", ledger_body(ctx), "記帳", updated),
         "composer.js": open(os.path.join(here, "web", "composer.js"), encoding="utf-8").read(),
         "expedition.js": open(os.path.join(here, "web", "expedition.js"), encoding="utf-8").read(),
         "app.js": open(os.path.join(here, "web", "app.js"), encoding="utf-8").read(),

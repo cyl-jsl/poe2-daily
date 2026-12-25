@@ -116,14 +116,21 @@ def pinnacle(key, ctx):
     from site_builder import price
     steps, place, boss, drops, note = PINNACLE[key]
     xd, by = ctx.get("ex_per_div") or 0, {r["en"]: r for r in ctx.get("rows", []) if r.get("div")}
-    cost = lambda en: f"<small>{price(by[en]['div'], xd)}</small>" if en in by and xd else ""
-    seg = [E(x) if isinstance(x, str) else f"<span class='pin-k'><img src='icons/{E(x[0])}.webp' alt=''>{E(x[1])}{cost(x[2])}</span>" for x in steps]
+    keys = [x for x in steps if not isinstance(x, str) and x[2] in by and xd]
+    last = keys[-1] if keys else None  # 最後一把有行情的鑰匙：它的市價就是市場對「打一場」的估值
+    cost = lambda x: f"<small>{'一場約 ' if x is last else ''}{price(by[x[2]]['div'], xd)}</small>" if x in keys else ""
+    seg = [E(x) if isinstance(x, str) else f"<span class='pin-k'><img src='icons/{E(x[0])}.webp' alt=''>{E(x[1])}{cost(x)}</span>" for x in steps]
     seg += [E(place), f"<strong>{E(boss)}</strong>"]
     got = sorted((by[d] for d in drops if d in by), key=lambda r: -r["div"])
     if got and xd:
         seg.append(f"掉 {E(got[0]['tw'])}<small>{price(got[0]['div'], xd)}</small>")
     more = "、".join(f"{E(r['tw'])}（{price(r['div'], xd)}）" for r in got[1:]) if xd else ""
-    body = (f"其他專屬掉落：{more}。" if more else "") + E(note) + E(PIN_RULE) + ("" if key == "Expedition" else PIN_POINTS)
+    ref = ""
+    if last:
+        thin = "這把成交很少，參考性低。" if (by[last[2]].get("vol") or 0) < 50 else ""
+        ref = (f"<b>參考線</b>：{E(last[1])}今天賣 {price(by[last[2]]['div'], xd)}，等於市場估打一場平均賺這麼多（買的人還要賺，實際會略高）。"
+               f"打不過就直接賣鑰匙。{thin}<a href='ledger.html'>用記帳算你自己的每小時收益</a>。<br>")
+    body = ref + (f"其他專屬掉落：{more}。" if more else "") + E(note) + E(PIN_RULE) + ("" if key == "Expedition" else PIN_POINTS)
     return (f"<details class='pin'><summary><b>巔峰頭目</b>{'<i>→</i>'.join(seg)}</summary>"
             f"<p>{body}<span class='note'>掉落表是 PoE2DB 的社群資料，掉率沒有公開。</span></p></details>")
 

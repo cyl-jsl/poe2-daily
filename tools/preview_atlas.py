@@ -21,6 +21,8 @@ one = next(r for r in rows if r["div"])
 ctx = {"rows": rows, "ex_per_div": one["ex"] / one["div"], "mech": mechanics.rank(rows)}
 for name, title, body in atlas_pages.pages(ctx):
     open(os.path.join(out, name), "w", encoding="utf-8").write(site_builder.page(title, body, "輿圖玩法", "本機預覽"))
+open(os.path.join(out, "ledger.html"), "w", encoding="utf-8").write(site_builder.page("記帳", site_builder.ledger_body(ctx), "記帳", "本機預覽"))
+shutil.copy(os.path.join(ROOT, "docs", "data.json"), out)
 for f in glob.glob(os.path.join(ROOT, "web", "*.*")):
     shutil.copy(f, out)
 shutil.copytree(os.path.join(ROOT, "web", "icons"), os.path.join(out, "icons"), dirs_exist_ok=True)
