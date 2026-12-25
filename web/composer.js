@@ -100,6 +100,12 @@
       return w;
     });
     $('cxCards').replaceChildren(...mine, ...CX.quick.map(q => card(...q)));
+    $('cxSets').replaceChildren(...CX.sets.map(([name, list]) => {
+      const s = el('section'), grid = el('div', 'cx-cards');
+      grid.append(...list.map(q => card(...q)));
+      s.append(el('h2', '', name), grid);
+      return s;
+    }));
   }
 
   function add(name, no, n) {
