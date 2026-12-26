@@ -34,7 +34,7 @@ def tool_data(ctx):
              for n, b, f, s, si, v, vi, sl in L.QUEST_CASTLES]
     cost = sum(q["p"]["d"] for q in quest) if all(q["p"] for q in quest) else None
     return {
-        "live": L.castles(), "fac": {k: v[0] for k, v in L.FACTIONS.items()},
+        "live": L.castles(), "lo": L.loadout_data("wr"), "fac": {k: v[0] for k, v in L.FACTIONS.items()},
         "quest": quest, "sevira": cost and txt(cost),
         "marks": [{"en": en, "n": n, "i": i, "s": s, "k": k, "p": pr(en),
                    "max": None if en in NO_CAP else KINDS[k][2]} for en, n, i, s, k in L.MARKS],
@@ -115,7 +115,7 @@ TOOL = f"""<div class='wr-steps' role='tablist'>
 <h3 class='wr-h3'>協防</h3>
 <ul class='tips'><li>點城堡上的盾牌派駐{T_CMD}：花補給，佔用一名指揮官。</li>
 <li>己方陣營佔領的城堡，可以直接當成拓圖的出發點，不必派駐。</li>
-<li>兵力、補給都充裕了再投入攻城或協防。</li></ul></section>"""
+<li>兵力、補給都充裕了再投入攻城或協防。</li></ul></section>""" + L.loadout_html('wr') + "<div id='cxToast' role='status'></div>"
 
 
 def war_body(ctx):
@@ -132,8 +132,8 @@ def war_body(ctx):
              "<li>重鑄通貨的規則：PoE2DB 關鍵字與物品說明；一般熔爐標記的物品等級上限 64 來自 poe2brain 的資料。"
              "鮮血標記最低詞綴等級 65 來自 poe2brain。</li>"
              "<li>重鑄通貨與賽拉斯之印今天在行情資料裡沒有就顯示「沒有行情」，不代表不值錢。</li>"
-             "<li>圖示是遊戲原圖，版權屬 Grinding Gear Games，取自 PoE2DB；本站非官方。</li></ul>"
-             + _src(("官方城堡資料", L.CASTLE_API), ("PoE2DB 城堡", "https://poe2db.tw/tw/Castles"),
+             "<li>圖示是遊戲原圖，版權屬 Grinding Gear Games，取自 PoE2DB；本站非官方。</li><li>換界石與碑牌的配法來自 Gamerch 的玩家攻略與 1.0.1 更新說明；碑牌詞綴原文取自 PoE2DB 碑牌頁。搜尋字串還沒在遊戲裡貼過。</li></ul>"
+             + _src(("官方城堡資料", L.CASTLE_API), ("PoE2DB 城堡", "https://poe2db.tw/tw/Castles"), ("PoE2DB 碑牌", "https://poe2db.tw/tw/Tablet"),
                     ("PoE2DB 瓦爾克拉斯征服者", "https://poe2db.tw/tw/Conquerors_of_Wraeclast"),
                     ("PoE2DB 熔爐標記", "https://poe2db.tw/tw/Forgemarks"),
                     ("PoE2DB 挑戰", "https://poe2db.tw/tw/Conquerors_of_Wraeclast_challenges"),

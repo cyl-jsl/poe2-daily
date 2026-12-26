@@ -36,7 +36,7 @@ def tool_data(ctx):
                "rk": en in L.HAS_RANKS,
                "b": recruit_building(en, f) if g and not tr else ""} for en, f, p, life, dmg, g, j, tr, o, tag, i in L.UNITS],
         "pricey": PRICEY, "perMap": SUPPLY_PER_MAP, "mission": MISSION_COST, "vet": VET, "elite": ELITE,
-        "opg": OUTPOST_GOLD_PER_POWER,
+        "opg": OUTPOST_GOLD_PER_POWER, "lo": L.loadout_data("sh"),
     }
 
 
@@ -82,12 +82,7 @@ TOOL = f"""<div class='sh-steps' role='tablist'>
 
 <section class='sh-pane' data-p='3'>
 <p class='see'><b>你會看到</b><span>點輿圖上的雙劍圖示，彈出視窗寫著要多少補給和軍隊戰力。</span></p>
-<div class='sh-tiers'>
-<div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>{T_MIS}</b><small>階級 1：補給消耗實例 {MISSION_COST[0]:,}，階級 15 是 {MISSION_COST[1]:,}</small></div>
-<div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>要召喚軍閥</b><small>階級 15 以上（1.0.1 起）</small></div>
-<div><img class='ex-i lg' src='icons/waystone.webp' alt=''><b>補給圖</b><small>階級越高、詞綴越多，補給越多</small></div></div>
-<div class='sh-box'><div class='sh-row'><span><img class='ex-i' src='icons/waystone.webp' alt=''>倉庫找階級</span>
-<div class='cx-num' id='shTier'></div><span>以上</span><code id='shRx' class='sh-rx'></code><button class='cp' id='shCopy'>複製</button></div></div>
+<p class='note'>{T_MIS}用階級 1 最省補給（實例 {MISSION_COST[0]:,}，階級 15 是 {MISSION_COST[1]:,}）。要用哪種換界石和碑牌：<a href='#shLo'>看下面「換界石與碑牌怎麼配」</a>。</p>
 <h3 class='sh-h3'>這場要派多少兵</h3>
 <div class='sh-row'><span>任務要求的{T_POW}</span><input id='shNeed' class='sh-in' type='number' min='0' step='10' inputmode='numeric'></div>
 <div class='sh-row'><select id='shAdd' class='sh-sel' aria-label='加入部隊'></select><label class='ex-chk'><input type='checkbox' id='shAll'> 列出其他陣營與前哨部隊</label></div>
@@ -107,7 +102,7 @@ TOOL = f"""<div class='sh-steps' role='tablist'>
 <li>碑牌一張圖只套用一枚（訪談說法）；給他帶換界石掉落率的碑牌，免得斷圖。</li>
 <li>兵力不夠而停下來的指揮官，補兵後會自動接著跑（1.0.1）。</li>
 <li>用探險碑牌完成地圖，指揮官可以帶回維里西姆合金（1.0.0c）。</li></ul></section>
-<div id='cxToast' role='status'></div>"""
+""" + L.loadout_html('sh') + "<div id='cxToast' role='status'></div>"
 
 
 def stronghold_body(ctx):
@@ -124,11 +119,12 @@ def stronghold_body(ctx):
              "<li>指揮官每張圖消耗的戰力約等於該圖標示的戰力：巴哈姆特作者實測；1.0.1 降低過所需與消耗的戰力，實際可能更少。</li>"
              "<li>敵軍戰力隨投入戰力調整、終局敵軍戰力下限 1,800：Gamerch 轉述，未確認。</li>"
              "<li>陣營城堡數是產生網頁時抓的官方資料（國際服標準聯盟），之後會變。稀有度每座 +1% 是玩家攻略的說法。</li>"
-             "<li>搜尋字串沿用探險頁的寫法，還沒在遊戲裡貼過。沒有公開掉率，不估每小時收益。</li>"
+             "<li>換界石與碑牌的配法來自巴哈姆特與 Gamerch 的玩家攻略；碑牌詞綴原文與數值範圍取自 PoE2DB 碑牌頁。補給量受不受詞綴影響、碑牌對任務圖有沒有作用都沒查到。</li><li>搜尋字串沿用探險頁的寫法，還沒在遊戲裡貼過。沒有公開掉率，不估每小時收益。</li>"
              "<li>圖示是遊戲原圖，版權屬 Grinding Gear Games，取自 vaal.tools 與 PoE2DB；本站非官方。</li></ul>"
              + _src(("vaal.tools 征服者資料表", "https://vaal.tools/mechanics/conquerors-of-wraeclast/"),
                     ("PoE2DB 瓦爾克拉斯征服者", "https://poe2db.tw/tw/Conquerors_of_Wraeclast"),
                     ("PoE2DB 關鍵字", "https://poe2db.tw/tw/Keywords"),
+                    ("PoE2DB 碑牌", "https://poe2db.tw/tw/Tablet"),
                     ("官方 1.0.0", "https://pathofexile2.com/community/post/683"),
                     ("官方 1.0.0c", "https://pathofexile2.com/community/post/12865"),
                     ("PoE2DB 1.0.1", "https://poe2db.tw/tw/Version_1.0.1"),

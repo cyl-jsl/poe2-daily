@@ -39,9 +39,56 @@
     return WR.marks.filter(m => m.s.includes(slot)).map(m => ({ m, ok: m.max == null || ilvl <= m.max }));
   }
   const bestQuest = qs => qs.filter(q => q.p).sort((a, b) => b.p.d - a.p.d)[0] || null;
-  window.war = { neighbours, targets, frontline, usable, bestQuest };
+  const range = (a, first) => a === 9 ? '9' : a === 0 || (first && a === 1) ? '\\d' : `[${a}-9]`;
+  const any = k => k > 2 ? `\\d{${k}}` : '\\d'.repeat(k);
+  function atLeast(n, digits) {                           // 與探險頁同一套寫法
+    const s = String(n), L = s.length, out = [];
+    let cut = L - 1;
+    while (cut > 0 && s[cut] === '0') cut--;
+    for (let i = cut; i >= 0; i--) {
+      const from = +s[i] + (i === cut ? 0 : 1);
+      if (from > 9) continue;
+      const tail = L - 1 - i, head = range(from, i === 0);
+      out.push(s.slice(0, i) + (head === '\\d' ? any(tail + 1) : head + any(tail)));
+    }
+    for (let k = L + 1; k <= digits; k++) out.push(any(k));
+    return out.length > 1 ? `(${out.join('|')})` : out[0];
+  }
+  // 換界石／碑牌搜尋字串。tier：{dir:'ge'|'le', n}；le＝排除 n+1 以上，再用「階級」限定是換界石。or：想要的詞綴任一條符合就算
+  function loBuild(mods, on, tier, or) {
+    const want = [], avoid = [];
+    mods.forEach(([name, pat, , digits, bad]) => {
+      if (!(name in on)) return;
+      (bad ? avoid : want).push(pat.replace('{n}', () => atLeast(on[name], digits)));
+    });
+    if (tier && tier.dir === 'le') { if (tier.n < 16) avoid.push(`階級 ${atLeast(tier.n + 1, 2)}`); want.unshift('階級'); }
+    else if (tier) want.unshift(`階級 ${atLeast(tier.n, 2)}`);
+    const parts = avoid.length ? [`"!${avoid.join('|')}"`] : [];
+    if (want.length) parts.push(...(or ? [`"${want.join('|')}"`] : want.map(w => `"${w}"`)));
+    return parts.join(' ');
+  }
+  window.war = { neighbours, targets, frontline, usable, bestQuest, atLeast, loBuild };
   if (!$('wrFac')) return;
 
+  function toast(text, ms = 2000) {
+    const t = $('cxToast'); t.textContent = text; t.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms);
+  }
+  async function copy(rx) {
+    let ok = false;
+    const ta = el('textarea', 'cx-tmp'); ta.value = rx; document.body.append(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch { /* 改用新的方式 */ }
+    ta.remove();
+    if (!ok) try { await navigator.clipboard.writeText(rx); ok = true; } catch { /* 兩種都被擋 */ }
+    toast(ok ? '已複製，到倉庫按 Ctrl+F 貼上' : `複製被擋，請手動選取：${rx}`, ok ? 2000 : 12000);
+  }
+  function stepper(box, get, set, min, max) {
+    box.textContent = '';
+    const inp = el('input'); inp.type = 'number'; inp.value = get(); inp.min = min; inp.max = max; inp.setAttribute('aria-label', '數量');
+    const put = v => { v = Math.max(min, Math.min(max, Math.round(+v) || min)); inp.value = v; set(v); };
+    inp.addEventListener('change', () => put(inp.value));
+    box.append(el('button', '', '−', () => put(get() - 1)), inp, el('button', '', '+', () => put(get() + 1)));
+  }
   const COL = { E: '#5aa9e6', M: '#f0b445', K: '#ef7a6c', '': '#8e8a80' };
   const facName = k => WR.fac[k] || '無人';
   function seg(box, opts, get, set) {
@@ -159,7 +206,63 @@
     if (!us.length) box.append(el('p', 'note', '這個部位沒有對應的重鑄通貨。'));
   }
 
-  bars(); map(); list(); quest(); marks();
+  // ── 換界石與碑牌怎麼配（最後堡壘頁與城堡頁同一份寫法） ──
+  function loadout(LO, pfx) {
+    const st = saved.lo = saved.lo || {}, body = $(pfx + 'LoBody');
+    const pick = (mods, names) => { const o = {}; names.forEach(n => { const [k, v] = [].concat(n), m = mods.find(x => x[0] === k); if (m) o[k] = v ?? m[2] ?? true; }); return o; };
+    const state = i => st[i] || (st[i] = { tier: LO.scenes[i].tier, ws: pick(LO.ws, LO.scenes[i].ws), tab: pick(LO.tab, LO.scenes[i].tab) });
+    const img = name => { const i = el('img', 'ex-i'); i.src = `icons/${name}.webp`; i.alt = ''; return i; };
+    function card(title, icon, mods, on, rx, top) {
+      const c = el('div', pfx + '-lo-c'), h = el('h3'); h.append(img(icon), title); c.append(h);
+      const out = el('code', 'ex-out'), len = el('span', 'muted');
+      const refresh = () => {
+        const s = rx(); out.textContent = s || '（先勾選詞綴）';
+        len.textContent = `${s.length} / 50 字`; len.className = s.length > 50 ? pfx + '-over' : 'muted'; save();
+      };
+      if (top) c.append(top(refresh));
+      mods.forEach(([name, , def, digits, bad, hint]) => {
+        const row = el('div', 'ex-mrow' + (bad ? ' bad' : '')), lab = el('label'), cb = el('input');
+        cb.type = 'checkbox'; cb.checked = name in on;
+        lab.append(cb, el('span', '', (bad ? '避開 ' : '') + name)); row.append(lab);
+        if (hint) row.append(el('small', 'muted', hint));
+        if (def != null) {
+          const num = el('div', 'cx-num');
+          stepper(num, () => (typeof on[name] === 'number' ? on[name] : def), v => { if (name in on) { on[name] = v; refresh(); } }, 1, 10 ** digits - 1);
+          row.append(num);
+          cb.addEventListener('change', () => { if (cb.checked) on[name] = +num.querySelector('input').value; else delete on[name]; refresh(); });
+        } else cb.addEventListener('change', () => { if (cb.checked) on[name] = true; else delete on[name]; refresh(); });
+        c.append(row);
+      });
+      const act = el('div', 'cx-act');
+      act.append(el('button', 'cx-main', '複製', () => { const s = rx(); if (s) copy(s); }), len);
+      c.append(out, act); refresh();
+      return c;
+    }
+    function draw() {
+      const i = Math.min(saved.loScene || 0, LO.scenes.length - 1), s = LO.scenes[i], cur = state(i);
+      seg($(pfx + 'LoScene'), LO.scenes.map((x, k) => [k, x.n]), () => Math.min(saved.loScene || 0, LO.scenes.length - 1), v => { saved.loScene = v; save(); draw(); });
+      body.textContent = '';
+      const g = el('div', pfx + '-lo-g');
+      g.append(card('換界石', 'waystone', LO.ws, cur.ws, () => loBuild(LO.ws, cur.ws, { dir: s.dir, n: cur.tier }), refresh => {
+        const row = el('div', 'ex-mrow'), num = el('div', 'cx-num');
+        stepper(num, () => cur.tier, v => { cur.tier = v; refresh(); }, 1, 16);
+        row.append(el('label', '', s.dir === 'le' ? '階級最高' : '階級最低'), num);
+        return row;
+      }));
+      const slots = s.slots === 0 ? '不放' : s.slots ? `放 ${s.slots} 張` : '隨意';
+      if (s.slots === 0) { const c = el('div', pfx + '-lo-c'), h = el('h3'); h.append(img('tablet'), '碑牌：不放'); c.append(h, el('p', 'note', '這個情境不用準備碑牌。')); g.append(c); }
+      else {
+        const c = card(`碑牌：${slots}`, 'tablet', LO.tab, cur.tab, () => loBuild(LO.tab, cur.tab, null, true));
+        if (s.slots === 3) c.append(el('p', 'note', '換界石要有 6 條詞綴才有 3 個碑牌格；3–5 條 2 格，1–2 條 1 格。'));
+        g.append(c);
+      }
+      const tips = el('ul', 'tips'); s.tips.forEach(t => tips.append(el('li', '', t)));
+      body.append(el('p', pfx + '-lo-d', s.d), g, tips);
+    }
+    draw();
+  }
+
+  bars(); map(); list(); quest(); marks(); loadout(WR.lo, 'wr');
   const sp = WR.silas.p; $('wrSilas').textContent = sp ? `今天 ${sp.t}。` : '';
   go(1);
 })();
