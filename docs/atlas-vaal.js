@@ -383,6 +383,27 @@ if (typeof document !== 'undefined') (() => {
     }), el('p', 'note', '漲跌是 7 天變化。神廟通貨在通貨倉庫頁的通用欄位可疊到 5,000。'));
   }
 
+  // ── 速刷女王逐步示範 ──
+  let wstep = 0;
+  function walk() {
+    const box = $('vaWalk'); if (!box || !VA.walk.length) return;
+    const w = VA.walk[wstep], grid = el('div', 'va-grid');
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const k = w.c[`${r},${c}`] || '', cell = el('i', k);
+      const pic = { a: 'r-architect', k: 'r-access', q: 'r-atziri' }[k];
+      if (pic) cell.append(ico(pic, ''));
+      grid.append(cell);
+    }
+    grid.setAttribute('role', 'img'); grid.setAttribute('aria-label', `第 ${wstep + 1} 步的神廟示意圖`);
+    const wrap = el('div', 'va-diamond'); wrap.append(grid, el('span', 'va-end q', '阿茲里的密室'), el('span', 'va-end e', '入口'));
+    box.replaceChildren(wrap);
+    const prev = el('button', 'cp', '上一步', () => { wstep--; walk(); }), next = el('button', 'cx-main', wstep === VA.walk.length - 1 ? '從頭再看' : '下一步', () => { wstep = (wstep + 1) % VA.walk.length; walk(); });
+    prev.type = next.type = 'button'; prev.disabled = wstep === 0;
+    const nav = el('div', 'va-row'); nav.append(prev, next, el('span', 'muted', `${wstep + 1} / ${VA.walk.length}`));
+    $('vaWalkText').replaceChildren(el('b', 'va-wh', `${wstep + 1}　${w.h}`), el('p', '', w.t), nav);
+  }
+  walk();
+
   seg($('vaGoal'), VA.goals.map(g => [g.k, g.n, g.i]), () => goal, v => { goal = v; saved.goal = v; save(); tree(); });
   crystalPane(); tree(); rooms(); medals(); devList(); restricted(); atziri(); vault(); loot();
   show(/^[1-6]$/.test(saved.tab) ? saved.tab : '1');
