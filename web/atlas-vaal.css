@@ -42,3 +42,14 @@
 .va-mod h3{margin:0 0 8px}
 @media(max-width:480px){.va-steps button{font-size:12.5px;padding:8px 0}.va-steps .ex-i{display:block;margin:0 auto 2px}.va-box{padding:10px 12px}
 .va-loot{flex-wrap:wrap}.va-loot>.va-pr{margin-left:40px}.va-big{font-size:21px}}
+.va-speed{background:var(--panel);border:1px solid #4a3c1e;border-radius:14px;padding:10px 16px;margin:14px 0}
+.va-speed summary{cursor:pointer;color:var(--gold2);font-weight:700}.va-speed .va-flow>*{background:var(--bg)}
+.va-sp{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin:12px 0}
+.va-plan{flex:none;width:min(240px,100%);text-align:center;font-size:13px;color:var(--muted)}.va-end .ex-i{margin-right:4px}
+.va-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:6px 0}
+.va-grid i,.va-key i{aspect-ratio:1;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.va-grid .t,.va-key .t{background:var(--gold);border-color:var(--gold)}.va-grid .f,.va-key .f{background:#4a6a8a;border-color:#4a6a8a}
+.va-grid .a,.va-key .a{background:none;border:2px dashed var(--down)}.va-grid .k,.va-key .k{background:var(--up);border-color:var(--up)}
+.va-grid .b,.va-key .b{background:#5a5140;border-color:#5a5140}
+.va-key{list-style:none;padding:0;margin:0;flex:1;min-width:230px;font-size:14px}.va-key li{display:flex;gap:8px;align-items:flex-start;margin:7px 0;color:var(--muted)}
+.va-key i{flex:none;width:16px;margin-top:3px}.va-key b{color:var(--text);white-space:nowrap}

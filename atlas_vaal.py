@@ -54,8 +54,8 @@ TREE = [
     ("賽匹卡托的機謀", "Xipocado's Machinations", "t-AlvaNotable4", ["神廟中每有一間不同的房間，增加 1% 神廟房間詞綴的效果"], "", ["room"], []),
     ("高效動脈", "Efficient Arteries", "t-AlvaNode", ["4 面都有相鄰房間的房間，增加 15% 該房間的神廟詞綴效果"], "", ["room"], []),
     ("竊取的權威", "Stolen Authority", "t-AlvaNode", ["增加 35% 找到的聖徽"], "", ["room", "vault"], []),
-    ("失落的建築師", "The Lost Architect", "t-DisablingMasterAlva", ["神廟中的傳奇怪物可以掉落善堤比聖徽"], "Z", ["room"], []),
-    ("擴充設計", "Expanded Designs", "t-AlvaNotable3", ["擊敗建築師可放置一個額外的限制房間"], "", ["vault"], []),
+    ("失落的建築師", "The Lost Architect", "t-DisablingMasterAlva", ["神廟中的傳奇怪物可以掉落善堤比聖徽", "速刷女王不要點：建築師掉的鎖房、重骰聖徽會從各 50% 變成各 33%（Taco 影片）"], "Z", [], []),
+    ("擴充設計", "Expanded Designs", "t-AlvaNotable3", ["擊敗建築師可放置一個額外的限制房間"], "", ["vault", "atziri"], []),
     ("受保護的寶藏", "Protected Treasures", "t-AlvaNotable2", ["限制房間有 50% 機率含有一個額外寶箱或掉落額外物品"], "", ["vault"], []),
     ("皇家特權", "Royal Prerogative", "t-AlvaNotable1", ["限制房間有 15% 機率避免不穩定"], "A", ["vault"], []),
     ("先行者的秘密", "Secrets of the Ancients", "t-AlvaNotable4",
@@ -268,6 +268,18 @@ def tool_data(ctx):
     }
 
 
+def speed_grid():
+    """速刷女王的佈局示意（照 Taco 影片畫面整理）：t 主幹道、f 功能房、a 留給建築師、k 門票、b 路障、空白不要蓋。"""
+    rows = []
+    for r in range(9):
+        for c in range(9):
+            k = "t" if c == 4 else "f" if c in (3, 5) else "b" if c == 0 or c >= 6 else "a" if c == 2 and 2 <= r <= 4 else "k" if c == 2 and r == 7 else ""
+            rows.append(f"<i class='{k}'></i>")
+    return ("<div class='va-plan'><div class='va-end'>" + _i("r-atziri") + "阿茲里的密室</div><div class='va-grid' role='img' "
+            "aria-label='速刷佈局示意：中間一條直線主幹道，兩側各一排功能房，一側外圈與另一側整片放限制房間當路障'>" + "".join(rows)
+            + "</div><div class='va-end'>" + _i("temple") + "入口</div></div>")
+
+
 def _i(name, cls="ex-i"):
     return f"<img class='{cls}' src='{I}{name}.webp' alt='' loading='lazy'>"
 
@@ -310,15 +322,27 @@ TOOL = f"""<div class='va-steps' role='tablist'>
 <li>{_i('r-garrison')}房間只能放在路徑旁，或放在會跟它互動的房間旁。路徑不能旋轉，放下後會自動接上四周。</li>
 <li>{_i('r-architect')}9×9 格。{T_ARC}之室位置隨機，阿茲里的密室在入口對面。</li>
 <li>{_i('m-levelup')}相鄰特定房間會升{T_TIER}。下面選一張卡，看它該放在誰旁邊。</li></ul>
+<details class='va-speed' open><summary>速刷女王：蓋成這樣</summary>
+<div class='va-sp'>{speed_grid()}
+<ul class='va-key'>
+<li><i class='t'></i><span><b>主幹道</b>　入口到女王房一條直線，只放直的{T_PATH}。</span></li>
+<li><i class='f'></i><span><b>功能房</b>　只貼主幹道旁一格，不再往外蓋。</span></li>
+<li><i class='a'></i><span><b>留給{T_ARC}</b>　空著，他會長在這幾格；用一間功能房接過去。</span></li>
+<li><i class='k'></i><span><b>皇家通道室</b>　和主幹道隔一格。貼著路的話，關閉神廟時就崩塌。</span></li>
+<li><i class='b'></i><span><b>路障</b>　用{T_RES}塞滿。建築師之室會盡量不貼著限制房間。</span></li></ul></div>
+<ol class='va-flow va-seq'>
+<li>{_i('r-architect','ex-i lg')}<b>第一次開：只打建築師</b><small>塞一間功能房接到他，空格塞滿。打完在他的主控台先放皇家通道室，其餘放路障。出來關閉神廟。</small></li>
+<li>{_i('r-atziri','ex-i lg')}<b>第二次開：建築師＋女王</b><small>補三間功能房：接建築師、接皇家通道室、接女王房。打建築師並放好下一把的門票 → 開皇家通道室 → 打女王。</small></li></ol>
+<p class='note'>兩次開廟打一次女王，共 12 顆水晶；60 顆可打 5 次。主幹道沒蓋到女王房之前不要打女王。格子是示意，左右可對調。來源：<a href='https://www.youtube.com/watch?v=bTwJDsWGgW0'>Taco他口的影片</a>。</p></details>
 <h3 class='va-h3'>抽到哪張房間卡</h3><div id='vaRooms' class='cx-chips'></div><div id='vaRoomOut' aria-live='polite'></div>
 <h3 class='va-h3'>聖徽怎麼用</h3><div id='vaMed'></div>
 <p class='note'>最多帶 6 個，帳號共用。每間房間只能套一個聖徽。神廟開著的時候不能對房間用聖徽。</p></section>
 
 <section class='va-pane' data-p='3'>
-<p class='see'><b>你會看到</b>放完卡按「執行神廟」，走進神廟大門，門廳通往你剛才排的房間。</p>
+<p class='see'><b>你會看到</b>放完卡按「運行神廟」，走進神廟大門，門廳通往你剛才排的房間。</p>
 <ol class='va-flow va-seq'>
 <li>{_i('temple','ex-i lg')}<b>進去</b><small>每次進入會隨機標記一批房間「{T_UNS}」，下次離開後消失。</small></li>
-<li>{_i('r-commander','ex-i lg')}<b>清房間</b><small>門會關到打完。死掉或回檢查點，怪的血量不會重置。</small></li>
+<li>{_i('r-commander','ex-i lg')}<b>清房間</b><small>門會關到打完。建築師的門要先完成幾間房間才開（影片裡是 4 間），沿路順手清。死掉或回檢查點，怪的血量不會重置。</small></li>
 <li>{_i('c-architect','ex-i lg')}<b>{T_DEV}</b><small>當場用，或拿走變成通貨。只有神廟擁有者能用。</small></li>
 <li>{_i('r-architect','ex-i lg')}<b>頭目最後打</b><small>死在建築師或阿茲里房會換新副本，其他房間的內容消失。</small></li>
 <li>{_i('m-lock','ex-i lg')}<b>關閉神廟</b><small>出來後在主控台按。約 10% 房間消失；打過建築師約 30%；打過阿茲里大部分消失。</small></li></ol>
@@ -336,7 +360,7 @@ TOOL = f"""<div class='va-steps' role='tablist'>
 <div id='vaRest'></div>
 <h3 class='va-h3'>{_i('r-atziri')}豔紅女王．阿茲里：現在能打嗎</h3><div id='vaAtz' class='va-box'></div>
 <ul class='va-rules'>
-<li>{_i('key')}她本人不掉東西，只掉阿茲里的聖徽。拿回密室入口的檢查點，開阿茲里的寶庫和 6 個皇家寶藏。</li>
+<li>{_i('key')}她本人不掉東西，只掉阿茲里的聖徽，死後要等一下才掉。拿回密室入口的檢查點，開阿茲里的寶庫和 6 個皇家寶藏。</li>
 <li>{_i('r-atziri')}剩 10% 血逃進鏡子，第二階段滿血。20% 血時開始擴張致命範圍，壓到約 5% 才會停。</li></ul>
 <h3 class='va-h3'>阿茲里的寶庫必出一件</h3><div id='vaVault'></div>
 <p class='note'>機率是 poe2wiki 的社群統計（0.4.0，100 次），不是官方數字。</p></section>
@@ -389,6 +413,9 @@ def vaal_body(ctx):
              "<li>阿茲里寶庫的機率是社群 100 次樣本（0.4.0）。傳奇物品沒有每日行情，所以沒有標價。</li>"
              "<li>沒有公開掉率，不估每小時收益。可放幾塊碑牌：poe2wiki（1–2 條 1 塊、3–5 條 2 塊、6 條以上 3 塊）。</li>"
              "<li>搜尋字串照 PoE2DB 的詞綴原文寫並測過，還沒在遊戲裡貼過。換界石那一組沿用探險頁。</li>"
+             "<li>速刷佈局、兩次開廟的節奏、「建築師之室會避開限制房間」、「建築師的門要先清 4 間」、不要點失落的建築師：只有 Taco他口的影片（2026-12-22）這一個來源，"
+             "PoE2DB 和 poe2wiki 查不到，也沒進遊戲驗證。佈局圖是照影片畫面整理的示意，不是逐格照抄。</li>"
+             "<li>影片說建築師後崩塌 2–3 間、女王後 3–4 間，和 poe2wiki 的約 30%、大部分不一樣，未確認。</li>"
              "<li>maxroll、mobalytics 擋自動讀取，沒有對照到；Gamerch、devilcatpoe 沒有查。</li>"
              "<li>圖示是遊戲原圖，版權屬 Grinding Gear Games，取自 PoE2DB；本站非官方。</li></ul>"
              + _src(("PoE2DB 阿茲里的神廟", "https://poe2db.tw/tw/Atziris_Temple"), ("PoE2DB 瓦爾命途", "https://poe2db.tw/tw/Fate_of_the_Vaal"),
@@ -396,6 +423,7 @@ def vaal_body(ctx):
                     ("PoE2DB 輿圖", "https://poe2db.tw/tw/Atlas"), ("poe2wiki Atziri's Temple", "https://www.poe2wiki.net/wiki/Atziri%27s_Temple"),
                     ("poe2wiki Atziri, the Red Queen", "https://www.poe2wiki.net/wiki/Atziri,_the_Red_Queen"),
                     ("poe2wiki Xipocado", "https://www.poe2wiki.net/wiki/Xipocado,_Royal_Architect"),
+                    ("Taco他口：瓦爾神廟速刷指南", "https://www.youtube.com/watch?v=bTwJDsWGgW0"),
                     ("官方 1.0.0 更新", "https://pathofexile2.com/community/post/683"),
                     ("官方 1.0.1 更新", "https://pathofexile2.com/community/post/24252"),
                     ("官方 1.0.1 Hotfix 5", "https://pathofexile2.com/community/post/26966"))
