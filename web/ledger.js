@@ -136,8 +136,8 @@
 
   $('lg-save').onclick = () => {
     const c = calc();
-    if (!c.min) { msg('先填花了幾分鐘'); $('lg-min').focus(); return; }
     if (st.t0) { msg('計時還在跑，先按停止'); return; }
+    if (!c.min) { msg('先填花了幾分鐘'); $('lg-min').focus(); return; }
     const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     log.unshift({d: day, m: st.m, maps: c.maps, min: c.min, net: Math.round(c.net * 1000) / 1000});
     store('ledger-log', log);
