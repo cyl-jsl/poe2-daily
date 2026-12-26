@@ -209,10 +209,10 @@ SCENES = [
 # 會傳給後面遺物的符文：(名稱, 權重)；其餘符文一律用 OTHER_RUNE。權重是每多一種，後面收穫的加成比例
 RUNES = [("奢華", .5), ("力量", .3), ("羈絆", .3), ("時間", .3), ("死亡", .3), ("重生", .15), ("生命", -.2)]
 OTHER_RUNES = ["火焰", "冰冷", "閃電", "風暴", "動能", "放血", "岩石", "適應", "秘法", "劇毒", "電刑", "守護", "旋風", "視界", "浪潮",
-               "稜彩", "火山", "月亮", "星界", "憤怒", "智慧", "天空", "大地", "保護", "靈魂", "誓言"]
+               "稜彩", "火山", "月亮", "星界", "憤怒", "智慧", "天空", "大地", "保護", "靈魂", "效忠"]
 OTHER_RUNE = .05
 # 圖示：中文名 → web/icons 的檔名（遊戲原圖，取自 PoE2DB）
-RUNE_EN = dict(zip("奢華 力量 羈絆 時間 死亡 重生 生命 火焰 冰冷 閃電 風暴 動能 放血 岩石 適應 秘法 劇毒 電刑 守護 旋風 視界 浪潮 稜彩 火山 月亮 星界 憤怒 智慧 天空 大地 保護 靈魂 誓言".split(),
+RUNE_EN = dict(zip("奢華 力量 羈絆 時間 死亡 重生 生命 火焰 冰冷 閃電 風暴 動能 放血 岩石 適應 秘法 劇毒 電刑 守護 旋風 視界 浪潮 稜彩 火山 月亮 星界 憤怒 智慧 天空 大地 保護 靈魂 效忠".split(),
                    "opulent power bond time death rebirth life fire cold lightning tempest momentum bloodletting stone adaptive arcane toxic electrocuting protective cyclonic vision tidal prismatic gasp moon celestial enrage wisdom sky earth ward soul oath".split()))
 SAGA_ICO = {"奧爾羅斯": "saga-olroth", "沃拉娜": "saga-vorana", "梅德偉": "saga-medved", "烏特雷": "saga-uhtred"}
 
