@@ -265,19 +265,39 @@ def tool_data(ctx):
         "rest": [{"n": n, "i": i, "t": t, "en": en, "note": note} for n, i, t, en, note in RESTRICTED],
         "vault": [{"n": n, "i": i, "p": p} for n, i, p in VAULT],
         "loot": [{"en": en, "i": i, "src": s} for en, i, s in LOOT],
+        "walk": [{"h": h, "t": t, "c": c} for h, t, c in WALK],
     }
 
 
-def speed_grid():
-    """速刷女王的佈局示意（照 Taco 影片畫面整理）：t 主幹道、f 功能房、a 留給建築師、k 門票、b 路障、空白不要蓋。"""
-    rows = []
-    for r in range(9):
-        for c in range(9):
-            k = "t" if c == 4 else "f" if c in (3, 5) else "b" if c == 0 or c >= 6 else "a" if c == 2 and 2 <= r <= 4 else "k" if c == 2 and r == 7 else ""
-            rows.append(f"<i class='{k}'></i>")
-    return ("<div class='va-plan'><div class='va-end'>" + _i("r-atziri") + "阿茲里的密室</div><div class='va-grid' role='img' "
-            "aria-label='速刷佈局示意：中間一條直線主幹道，兩側各一排功能房，一側外圈與另一側整片放限制房間當路障'>" + "".join(rows)
-            + "</div><div class='va-end'>" + _i("temple") + "入口</div></div>")
+# ── 速刷女王逐步示範（照 Taco 影片整理的示意）：格子 (列, 欄)，列 0 靠阿茲里的密室、列 8 靠入口 ──
+# t 中線路徑、o 還沒蓋的中線、f 功能房、n 這一步新放的功能房、a 建築師之室、d 建築師可能出現的位置、k 皇家通道室、b 限制房間路障、q 女王房前一格
+def _cells(**groups):
+    return {f"{r},{c}": k for k, cells in groups.items() for r, c in cells}
+
+
+_TR = [(r, 4) for r in range(1, 9)]
+_B = [(1, 0), (4, 0), (2, 7), (5, 8), (7, 6)]
+WALK = [
+    ("先認方向", "入口在左下，阿茲里的密室在右上。目標：兩者之間拉一條直線（中線）。", _cells(o=_TR + [(0, 4)])),
+    ("直的路徑放中線", "每次 6 張卡：直的路徑沿中線往上接；功能房只放中線旁一格；用不上的卡不放。",
+     _cells(t=_TR[4:], o=_TR[:4] + [(0, 4)], f=[(7, 5), (6, 3)])),
+    ("中線蓋到只差一格", "蓋到女王房前一格為止。在這之前不要打女王；蓋歪了就多打幾次建築師讓它崩掉。",
+     _cells(t=_TR, o=[(0, 4)], f=[(7, 5), (6, 3), (4, 5), (2, 3)])),
+    ("第一次開：接上建築師", "建築師之室（紅）每次位置不同。放一間功能房把它接到中線，其他空格也塞房間。",
+     _cells(t=_TR, o=[(0, 4)], f=[(7, 5), (6, 3), (4, 5), (2, 3), (5, 5)], n=[(3, 3)], a=[(3, 2)])),
+    ("進去打建築師", "沿路順手清房間，清滿 4 間他的門才開。第一招冰圈比較痛。",
+     _cells(t=_TR, o=[(0, 4)], f=[(7, 5), (6, 3), (4, 5), (2, 3), (5, 5), (3, 3)], a=[(3, 2)])),
+    ("放門票和路障", "他旁邊的主控台亮起：皇家通道室（綠）放在和中線隔一格的地方；其他限制房間（褐）放最外圈和另一半。",
+     _cells(t=_TR, o=[(0, 4)], f=[(7, 5), (6, 3), (4, 5), (2, 3), (5, 5), (3, 3)], a=[(3, 2)], k=[(7, 2)], b=_B)),
+    ("出來，按關閉神廟", "會崩掉幾間，建築師換位置（虛線是他可能出現的地方）。門票沒貼著路，所以還在。",
+     _cells(t=_TR, o=[(0, 4)], f=[(7, 5), (4, 5), (2, 3), (5, 5)], d=[(2, 2), (3, 2), (4, 2)], k=[(7, 2)], b=_B)),
+    ("第二次開：補三間功能房", "接建築師、接皇家通道室、接女王房前那一格。其餘空格塞滿，讓崩塌有東西可崩。",
+     _cells(t=_TR, f=[(7, 5), (4, 5), (2, 3), (5, 5), (6, 5), (2, 5)], n=[(4, 3), (7, 3), (0, 4)], a=[(4, 2)], k=[(7, 2)], b=_B)),
+    ("建築師 → 門票 → 女王", "打建築師 → 進皇家通道室等過場演完 → 用紀錄點傳到女王房前打女王。她死後等聖徽掉下來，拿回密庫開箱。",
+     _cells(t=_TR, f=[(7, 5), (4, 5), (2, 3), (5, 5), (6, 5), (2, 5), (4, 3), (7, 3)], q=[(0, 4)], a=[(4, 2)], k=[(7, 2)], b=_B + [(8, 0)])),
+    ("關閉神廟，回到第 4 步", "女王打完崩得比較多，皇家通道室也消失。中線還在，下一次開又是：接建築師、放門票。",
+     _cells(t=_TR, o=[(0, 4)], f=[(7, 5), (5, 5), (2, 3)], d=[(2, 2), (3, 2), (4, 2)], b=_B + [(8, 0)])),
+]
 
 
 def _i(name, cls="ex-i"):
@@ -323,17 +343,12 @@ TOOL = f"""<div class='va-steps' role='tablist'>
 <li>{_i('r-architect')}9×9 格。{T_ARC}之室位置隨機，阿茲里的密室在入口對面。</li>
 <li>{_i('m-levelup')}相鄰特定房間會升{T_TIER}。下面選一張卡，看它該放在誰旁邊。</li></ul>
 <details class='va-speed' open><summary>速刷女王：蓋成這樣</summary>
-<div class='va-sp'>{speed_grid()}
+<div class='va-sp'><div id='vaWalk' class='va-plan'></div>
+<div class='va-wtext'><div id='vaWalkText' aria-live='polite'></div>
 <ul class='va-key'>
-<li><i class='t'></i><span><b>主幹道</b>　入口到女王房一條直線，只放直的{T_PATH}。</span></li>
-<li><i class='f'></i><span><b>功能房</b>　只貼主幹道旁一格，不再往外蓋。</span></li>
-<li><i class='a'></i><span><b>留給{T_ARC}</b>　空著，他會長在這幾格；用一間功能房接過去。</span></li>
-<li><i class='k'></i><span><b>皇家通道室</b>　和主幹道隔一格。貼著路的話，關閉神廟時就崩塌。</span></li>
-<li><i class='b'></i><span><b>路障</b>　用{T_RES}塞滿。建築師之室會盡量不貼著限制房間。</span></li></ul></div>
-<ol class='va-flow va-seq'>
-<li>{_i('r-architect','ex-i lg')}<b>第一次開：只打建築師</b><small>塞一間功能房接到他，空格塞滿。打完在他的主控台先放皇家通道室，其餘放路障。出來關閉神廟。</small></li>
-<li>{_i('r-atziri','ex-i lg')}<b>第二次開：建築師＋女王</b><small>補三間功能房：接建築師、接皇家通道室、接女王房。打建築師並放好下一把的門票 → 開皇家通道室 → 打女王。</small></li></ol>
-<p class='note'>兩次開廟打一次女王，共 12 顆水晶；60 顆可打 5 次。主幹道沒蓋到女王房之前不要打女王。格子是示意，左右可對調。來源：<a href='https://www.youtube.com/watch?v=bTwJDsWGgW0'>Taco他口的影片</a>。</p></details>
+<li><i class='t'></i>中線（直的{T_PATH}）</li><li><i class='f'></i>功能房</li><li><i class='n'></i>這一步要放的</li>
+<li><i class='a'></i>{T_ARC}之室</li><li><i class='k'></i>皇家通道室（門票）</li><li><i class='b'></i>{T_RES}（路障）</li></ul></div>
+<p class='note'>兩次開廟打一次女王，共 12 顆水晶；60 顆可打 5 次。主幹道沒蓋到女王房之前不要打女王。圖是示意，左右可對調。皇家通道室是第一次開的時候放的，第二次開直接用。來源：<a href='https://www.youtube.com/watch?v=bTwJDsWGgW0'>Taco他口的影片</a>。</p></details>
 <h3 class='va-h3'>抽到哪張房間卡</h3><div id='vaRooms' class='cx-chips'></div><div id='vaRoomOut' aria-live='polite'></div>
 <h3 class='va-h3'>聖徽怎麼用</h3><div id='vaMed'></div>
 <p class='note'>最多帶 6 個，帳號共用。每間房間只能套一個聖徽。神廟開著的時候不能對房間用聖徽。</p></section>
