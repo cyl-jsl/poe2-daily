@@ -120,7 +120,8 @@
       if (!(name in on)) return;
       (bad ? avoid : want).push(pat.replace('{n}', () => atLeast(on[name], digits)));
     });
-    const parts = avoid.length ? [`"!${avoid.join('|')}"`] : [];
+    const base = {irr: '輻照'}[kind];  // 輻照碑牌的詞綴別種碑牌也有，先限定種類；探險碑牌的詞綴是專屬的，不加以免超過 50 字
+    const parts = (base && (want.length || avoid.length) ? [`"${base}"`] : []).concat(avoid.length ? [`"!${avoid.join('|')}"`] : []);
     if (want.length) parts.push(...(all ? want.map(w => `"${w}"`) : [`"${want.join('|')}"`]));
     return parts.join(' ');
   }
@@ -182,11 +183,12 @@
   // ── ③ 場內路線 ──
   // 座標以畫布寬 1000 為單位。pts: {t, x, y, slots, crown[], reward, skip}
   const TYPES = { det: ['引爆器', '#ffffff', '起'], rem: ['遺物', '#c35dff', '遺'], cur: ['通貨箱', '#f0c83c', '通'],
-    chest: ['寶箱', '#6fa8dc', '箱'], big: ['大旗', '#ff4a4a', '旗'], small: ['小旗', '#ff9d9d', '小'] };
-  // 各打法的基礎分數：[通貨箱, 寶箱, 大旗, 小旗, 遺物每一波]
-  const BASE = { u: [8, 3, 8, 2, 5], c: [12, 4, 3, 1, 1], l: [6, 2, 12, 3, 3] };
+    chest: ['寶箱', '#6fa8dc', '箱'], map: ['換界石箱', '#7fd6c2', '界'], uniq: ['傳奇箱', '#ff9a4a', '傳'], gen: ['問號箱', '#b9b9b9', '？'], poi: ['地標', '#58b7ff', '標'], cave: ['入口', '#9ad0ff', '入'], big: ['大旗', '#ff4a4a', '旗'], small: ['小旗', '#ff9d9d', '小'] };
+  // 各打法的基礎分數：[通貨箱, 寶箱, 大旗, 小旗, 遺物每一波, 換界石箱, 傳奇箱, 問號箱, 入口]；箱子之間的高低是自訂的相對優先度，沒有掉落表可對
+  const BASE = { u: [8, 3, 8, 2, 5, 3, 4, 3, 6], c: [12, 4, 3, 1, 1, 5, 6, 4, 6], l: [6, 2, 12, 3, 3, 2, 3, 2, 4] };
+  const BOX = { cur: 0, chest: 1, map: 5, uniq: 6, gen: 7, cave: 8 };
   const REWARD = [0, 15, 60];
-  const P = Object.assign({ pts: [], R: 70, D: 120, N: 10, mode: 'u', dn: 'keep', gt: false, seeds: false }, saved.plan || {});
+  const P = Object.assign({ pts: [], R: 40, D: 80, N: 10, mode: 'u', dn: 'keep', gt: false, seeds: false, poi: true }, saved.plan || {});
   let tool = 'rem', sel = -1, img = null, H = 600, plan = null, undo = [];
   const cv = $('exCv'), g = cv.getContext('2d');
   const runeW = Object.fromEntries(EX.runes);
@@ -194,7 +196,8 @@
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // 找總分最高的引爆順序。狀態＝(最後一顆的位置, 已炸開的標點)，同狀態只留分數最高的，所以在不截斷時是最佳解。
-  function solve(P, limit = 40000) {
+  // limit：每一層最多留幾個狀態。標點多時狀態會爆量，整頁卡死甚至當掉，所以依炸藥數量壓在大約半秒內算完（超過就是近似解）。
+  function solve(P, limit = Math.max(150, Math.round(6000 / P.N))) {
     const det = P.pts.find(p => p.t === 'det'), T = P.pts.filter(p => p.t !== 'det');
     if (!det || !T.length || T.length > 30) return { err: !det ? '先標出引爆器' : !T.length ? '標出遺物、寶箱或旗子' : '標點太多，最多 30 個' };
     const skip = T.reduce((m, p, i) => p.skip ? m | 1 << i : m, 0);
@@ -208,7 +211,7 @@
       cand({ x: (T[i].x + T[j].x) / 2, y: (T[i].y + T[j].y) / 2 });
       for (let k = j + 1; k < T.length; k++) cand({ x: (T[i].x + T[j].x + T[k].x) / 3, y: (T[i].y + T[j].y + T[k].y) / 3 });
     }
-    const C = [...seen.values()], base = BASE[P.mode];
+    const C = [...seen.values()], base = BASE[P.mode], poiAll = T.reduce((m, p, i) => p.t === 'poi' && !p.skip ? m | 1 << i : m, 0);
     // 炸開 add 這批標點能拿幾分；before 是之前已炸開的
     function gain(before, add) {
       const after = before | add, runes = new Set();
@@ -222,8 +225,10 @@
         if (!(add >> i & 1)) return;
         if (p.t === 'rem') s += REWARD[p.reward || 0] + base[4] * ((p.slots || 3) - 1) * mult * (1 + (P.gt ? .5 * done : 0));
         else if (p.t === 'big' || p.t === 'small') s += base[p.t === 'big' ? 2 : 3] * mult * (P.mode === 'l' ? flag : 1);
-        else s += base[p.t === 'cur' ? 0 : 1] * mult;
+        else if (p.t in BOX) s += base[BOX[p.t]] * mult;
       });
+      // 地標（例如先行者地脈）要全部炸到才有用：炸齊的那一顆給一筆很大的分數，等於「炸得齊就一定去」
+      if (P.poi && poiAll && (after & poiAll) === poiAll && (before & poiAll) !== poiAll) s += 1000;
       return s;
     }
     // 從 from 走到候選 c：距離超過放置距離就中途補炸藥，補的那幾顆也會炸開東西
@@ -243,7 +248,9 @@
     const layers = Array.from({ length: P.N + 1 }, () => new Map());
     layers[0].set('s', { last: det, m: 0, s: 0, prev: null, steps: [] });
     let best = layers[0].get('s'), bestN = 0, cut = false;
+    const t0 = performance.now();
     for (let u = 0; u < P.N; u++) {
+      if (performance.now() - t0 > 300) limit = Math.min(limit, 60);   // 算太久就只留最好的幾條，不能讓頁面卡住
       let L = [...layers[u].values()];
       if (L.length > limit) { L.sort((a, b) => b.s - a.s); L.length = limit; cut = true; }
       for (const st of L) C.forEach((c, ci) => {
@@ -259,7 +266,7 @@
     }
     const steps = [];
     for (let st = best; st; st = st.prev) steps.unshift(...st.steps);
-    return { steps, score: best.s, used: bestN, mask: best.m, T, exact: !cut, det };
+    return { steps, score: best.s, used: bestN, mask: best.m, T, exact: !cut, det, poi: !poiAll || !P.poi ? null : (best.m & poiAll) === poiAll };
   }
 
   const names = (T, mask) => T.map((p, i) => mask >> i & 1 ? label(p) : null).filter(Boolean);
@@ -270,7 +277,7 @@
     g.beginPath();
     if (t === 'det') { g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); }
     else if (t === 'rem') for (let i = 0; i < 6; i++) g.lineTo(x + r * Math.sin(i * Math.PI / 3), y - r * Math.cos(i * Math.PI / 3));
-    else if (t === 'cur' || t === 'chest') g.roundRect(x - r * .9, y - r * .75, r * 1.8, r * 1.5, 4);
+    else if (t in BOX) g.roundRect(x - r * .9, y - r * .75, r * 1.8, r * 1.5, 4);
     else { g.moveTo(x - r * .55, y + r); g.lineTo(x - r * .55, y - r); g.lineTo(x + r, y - r * .45); g.lineTo(x - r * .55, y + .1 * r); }
     g.closePath();
   }
@@ -380,11 +387,12 @@
     const left = plan.T.filter((p, i) => !p.skip && !(plan.mask >> i & 1)).length;
     const runes = [...new Set(plan.T.flatMap((p, i) => p.t === 'rem' && plan.mask >> i & 1 ? p.crown || [] : []))];
     box.replaceChildren(el('h3', '', `用 ${plan.used} / ${P.N} 顆炸藥`), ol,
-      el('p', 'note', [left ? `炸不到 ${left} 個` : '全部炸到', !plan.exact && '組合太多，這是近似解'].filter(Boolean).join('｜')));
+      el('p', 'note', [left ? `炸不到 ${left} 個` : '全部炸到', plan.poi === true && '地標炸齊', plan.poi === false && '炸藥不夠炸齊地標，這條路線先不管它', !plan.exact && '組合太多，這是近似解'].filter(Boolean).join('｜')));
     if (runes.length) { const r = el('p', 'ex-inh', '繼承'); runes.forEach(x => { r.append(ico(x, 'lg'), el('b', '', x)); }); box.append(r); }
     draw();
   }
-  const changed = () => { saved.plan = P; save(); result(); editor(); };
+  let later;
+  const changed = () => { saved.plan = P; save(); editor(); draw(); clearTimeout(later); later = setTimeout(result, 150); };   // 拖滑桿、連續標點時不要每一下都重算
   const snap = () => { undo.push(JSON.stringify(P.pts)); if (undo.length > 50) undo.shift(); };
 
   function editor() {
@@ -430,7 +438,7 @@
       return l;
     };
     box.replaceChildren(row('打法', mode), num('炸藥數量', 'N', 1, 40, 1), num('爆炸範圍', 'R', 20, 250, 5, '調到和遊戲裡的爆炸圈一樣大'),
-      num('放置距離', 'D', 20, 400, 5, '調到和引爆器外圈一樣大'), row('孤注一擲', dn), chk('站穩腳跟', 'gt'), chk('播下的種子', 'seeds'));
+      num('放置距離', 'D', 20, 400, 5, '調到和引爆器外圈一樣大'), row('孤注一擲', dn), chk('站穩腳跟', 'gt'), chk('播下的種子', 'seeds'), chk('炸齊地標', 'poi'));
   }
 
   seg($('exTools'), Object.entries(TYPES).map(([k, v]) => [k, v[0]]), () => tool, v => { tool = v; },
@@ -460,16 +468,21 @@
     im.src = URL.createObjectURL(file);
   }
   // ── 自動辨識：拿遊戲的小地圖圖示當樣板，在截圖上逐格比對（遮罩後的正規化相關係數）──
-  const FIND = { rem: .66, det: .7, cur: .7, chest: .72, big: .72 };   // 各圖示要多像才算數
+  const FIND = { rem: .7, det: .7, cur: .7, cur2: .7, chest: .72, map: .65, uniq: .6, gen: .7, poi: .7, cave: .88, big: .72 };   // 各圖示要多像才算數（用 1.0 的實際截圖量的）
+  const SAME = { cur2: 'cur' };                   // 通貨箱有兩種圖示，算同一種
   const loadPic = name => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `icons/${name}.webp`; });
-  async function detect(source) {
-    const hN = 480, wN = Math.round(hN * source.width / source.height), c = document.createElement('canvas');
-    c.width = wN; c.height = hN;
-    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(source, 0, 0, wN, hN);
-    const px = x.getImageData(0, 0, wN, hN).data, found = [];
-    for (const [type, need] of Object.entries(FIND)) {
+  async function detect(source, opt = {}) {
+    let hN, wN, px;
+    const found = [], res = h => {                 // 把截圖縮放到高度 h 再比對
+      hN = Math.round(h); wN = Math.round(hN * source.width / source.height);
+      const c = document.createElement('canvas'); c.width = wN; c.height = hN;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(source, 0, 0, wN, hN);
+      px = x.getImageData(0, 0, wN, hN).data;
+    };
+    res(opt.hN || 480);
+    const scan = async (types, sizes) => { for (const [type, need] of types) {
       const tpl = await loadPic(type); if (!tpl) continue;
-      for (const sz of [14, 16, 19]) {              // 圖示約占畫面高度的 3–4%
+      for (const sz of sizes) {              // 圖示約占畫面高度的 3–4%
         const t = document.createElement('canvas'); t.width = t.height = sz;
         const tx = t.getContext('2d'); tx.drawImage(tpl, 0, 0, sz, sz);
         const td = tx.getImageData(0, 0, sz, sz).data, off = [], tv = [];
@@ -477,35 +490,66 @@
         const n = off.length, mean = [0, 1, 2].map(k => tv.reduce((a, v, i) => i % 3 === k ? a + v : a, 0) / n);
         let tn = 0; for (let i = 0; i < tv.length; i++) { tv[i] -= mean[i % 3]; tn += tv[i] * tv[i]; }
         tn = Math.sqrt(tn);
-        for (let y = 0; y <= hN - sz; y += 2) for (let X = 0; X <= wN - sz; X += 2) {
-          const o = (y * wN + X) * 4;
-          let a = 0, b = 0, d = 0, aa = 0, bb = 0, dd = 0, dot = 0;
+        const ncc = (off, tv, tn) => (X, y) => {
+          const o = (y * wN + X) * 4, n = off.length;
+          let a = 0, b = 0, d = 0, aa = 0, dot = 0;
           for (let i = 0, j = 0; i < n; i++, j += 3) {
             const q = o + off[i], r = px[q], g2 = px[q + 1], b2 = px[q + 2];
             a += r; b += g2; d += b2; aa += r * r + g2 * g2 + b2 * b2; dot += r * tv[j] + g2 * tv[j + 1] + b2 * tv[j + 2];
           }
-          const den = Math.sqrt(Math.max(1e-6, aa - (a * a + b * b + d * d) / n)) * tn, sc = dot / den;   // 樣板已減平均，不必再減視窗平均
-          if (sc >= need) found.push({ t: type, s: sc, x: X + sz / 2, y: y + sz / 2, sz });
+          return dot / (Math.sqrt(Math.max(1e-6, aa - (a * a + b * b + d * d) / n)) * tn);   // 樣板已減平均，不必再減視窗平均
+        };
+        const score = ncc(off, tv, tn);
+        // 粗篩：只拿樣板每 3 個像素的 1 個先算一次，差太多的位置直接跳過
+        const off3 = off.filter((_, i) => i % 3 === 0), tv3 = [];
+        off3.forEach((_, i) => tv3.push(tv[i * 9] + mean[0], tv[i * 9 + 1] + mean[1], tv[i * 9 + 2] + mean[2]));
+        const m3 = [0, 1, 2].map(k => tv3.reduce((a, v, i) => i % 3 === k ? a + v : a, 0) / off3.length);
+        let tn3 = 0; for (let i = 0; i < tv3.length; i++) { tv3[i] -= m3[i % 3]; tn3 += tv3[i] * tv3[i]; }
+        const rough = ncc(off3, tv3, Math.sqrt(tn3));
+        for (let y = 0; y <= hN - sz; y += 2) for (let X = 0; X <= wN - sz; X += 2) {
+          if (rough(X, y) < need - .7) continue;
+          let sc = score(X, y), bx = X, by = y;
+          if (sc < need - .4) continue;
+          // 每 2 格掃一次會錯過最像的位置，差不多像的再往旁邊 1 格找最高分
+          for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1], [1, -1], [-1, 1]]) {
+            const x2 = X + dx, y2 = y + dy;
+            if (x2 < 0 || y2 < 0 || x2 > wN - sz || y2 > hN - sz) continue;
+            const s2 = score(x2, y2); if (s2 > sc) { sc = s2; bx = x2; by = y2; }
+          }
+          if (sc >= need) found.push({ t: SAME[type] || type, s: sc, x: bx + sz / 2, y: by + sz / 2, sz });
         }
         await new Promise(r => setTimeout(r));      // 讓畫面有機會更新
       }
+    } };
+    let sizes = opt.sizes;
+    if (!sizes) {
+      // 圖示大小隨解析度和介面縮放而變。先在小圖上用遺物和通貨箱試各種大小，找出圖示多大；
+      // 再把截圖縮放到圖示約 18 格（太小會亂認）才比對全部種類。
+      await scan([['rem', .6], ['cur2', .6], ['cur', .6]], [10, 11, 12, 13, 14, 15, 16, 17, 19, 21]);
+      const first = found.sort((p, q) => q.s - p.s)[0];
+      if (!first) return [];
+      found.length = 0; res(Math.min(1400, hN * 18 / first.sz));
+      sizes = [17, 18, 19];                         // 各種圖示實際大小差一點點
     }
+    await scan(Object.entries(opt.find || FIND), sizes);
     found.sort((p, q) => q.s - p.s);
     const keep = [];
     for (const f of found) {
       if (f.t === 'det' && keep.some(k => k.t === 'det')) continue;
       if (keep.every(k => Math.hypot(k.x - f.x, k.y - f.y) > 14)) keep.push(f);
     }
-    return keep.map(f => ({ t: f.t, x: f.x * 1000 / wN, y: f.y * 1000 / wN, s: f.s }));
+    return keep.map(f => ({ t: f.t, x: f.x * 1000 / wN, y: f.y * 1000 / wN, s: f.s, sz: f.sz, icon: f.sz * 1000 / wN }));
   }
   async function autoMark() {
     if (!img) return toast('先貼上或選一張截圖');
-    $('exHint').textContent = '辨識中…';
+    $('exHint').textContent = '辨識中，大約 10 秒…';
     const got = await detect(img);
     snap();
     got.forEach(f => { if (P.pts.every(p => dist(p, f) > 20)) P.pts.push(f.t === 'rem' ? { t: 'rem', x: f.x, y: f.y, slots: 3, crown: [], reward: 0 } : { t: f.t, x: f.x, y: f.y }); });
+    // 爆炸範圍和放置距離跟著圖示大小走：先抓保守的 2 倍和 4 倍（還沒有實測值，寧可小），之後仍可用滑桿調
+    if (got.length) { const ic = got[0].icon, r5 = v => Math.max(20, Math.round(v / 5) * 5); P.R = r5(ic * 2); P.D = r5(ic * 4); }
     const cnt = t => got.filter(f => f.t === t).length;
-    $('exHint').textContent = got.length ? `找到 ${got.length} 個（遺物 ${cnt('rem')}、通貨箱 ${cnt('cur')}、寶箱 ${cnt('chest')}、大旗 ${cnt('big')}${cnt('det') ? '、引爆器' : ''}）。漏掉或認錯的請手動補、右鍵刪除。`
+    $('exHint').textContent = got.length ? `找到 ${got.length} 個（遺物 ${cnt('rem')}、通貨箱 ${cnt('cur')}、換界石箱 ${cnt('map')}、傳奇箱 ${cnt('uniq')}、其他箱 ${cnt('chest') + cnt('gen')}、地標 ${cnt('poi')}、入口 ${cnt('cave')}、大旗 ${cnt('big')}${cnt('det') ? '、引爆器' : ''}）。範圍已依圖示大小設為 ${P.R}／${P.D}。漏掉或認錯的請手動補、右鍵刪除。`
       : '沒有認出圖示，請確認截圖符合下面的規範，或手動標點。';
     sel = -1; changed();
   }

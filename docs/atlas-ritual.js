@@ -123,6 +123,7 @@
       (bad ? avoid : want).push(pat.replace('{n}', () => atLeast(on[name], digits)));
     });
     const parts = avoid.length ? [`"!${avoid.join('|')}"`] : [];
+    if (kind === 'tab' && parts.length + want.length) parts.unshift('"祭祀"');  // 通用詞綴每種碑牌都有，先限定種類
     if (want.length) parts.push(...(all ? want.map(w => `"${w}"`) : [`"${want.join('|')}"`]));
     return parts.join(' ');
   }
