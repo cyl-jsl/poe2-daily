@@ -48,6 +48,7 @@ Copy-Item profile\filter.json profile\my.json
 | 藏掉白裝 | `hide_white_gear`：`true` |
 | 藏掉沒插槽的藍裝 | `hide_socketless_magic_gear`：`true` |
 | 異界地圖少掉一點東西 | `maps_` 開頭的四項，`false` 或 `0` 是不藏 |
+| 完全不想看到的物品 | `hide_items`：填英文名稱，例如 `["Djinn Barya", "Inscribed Ultimatum"]`（巨靈之幣、最後通牒雕刻） |
 | 提示自己流派用的基底 | `my_bases`：填基底英文名稱，例如 `["Ruby Ring", "Sapphire Ring"]` |
 | 換音效或調音量 | `sounds`：`[音檔, 音量 0-300]`，自己的音檔放進過濾器資料夾 |
 | 留著遊戲原本的落地聲 | `mute_drop_sounds`：`false` |
@@ -93,7 +94,7 @@ Copy-Item profile\filter.json profile\my.json
 ### apply_filter.py 的處理順序
 
 1. 下載 `overlay.filter`，不完整就停止並保留舊檔
-2. 依設定插入隱藏白裝、沒插槽藍裝與異界地圖的精簡規則（預設都不藏）
+2. 依設定插入隱藏白裝、沒插槽藍裝與異界地圖的精簡規則（預設都不藏）；`hide_items` 點名的物品放在整份最上面
 3. 把 `my_bases` 的提示放到隱藏稀有裝的規則之前（預設沒有）
 4. 剔除 NeverSink 沒有的物品名稱，避免遊戲載入失敗
 5. 比對樣式，疊加規則只升級、不降級

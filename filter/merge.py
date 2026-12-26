@@ -54,6 +54,17 @@ def hide_gear(base, white=True, socketless_magic=True):
     return base[:k] + title + rules + base[k:]
 
 
+def hide_items(names, base, game_bases=frozenset()):
+    """使用者點名不要看到的物品。規則放在整份過濾器最上面，不分等級與稀有度都藏。回傳 (規則, 不認得的名稱)。"""
+    known = set(re.findall(r'"([^"]+)"', base)) | game_bases
+    ok = sorted(n for n in set(names) if n in known)
+    dropped = sorted(set(names) - set(ok))
+    if not ok:
+        return "", dropped
+    return "\n".join(["Hide # custom: hidden items", "\tBaseType == " + " ".join(f'"{n}"' for n in ok),
+                      "\tDisableDropSound True"]) + "\n\n", dropped
+
+
 def trim_maps(base, magic=False, rare_tier=0, jewellery_tier=0, skill_gem=0):
     """異界地圖（區域等級 65 以上）再精簡：藍裝、低階未鑑定黃裝、低等級未切割技能寶石。0 或 False 就不藏。"""
     jewels = '"Amulets" "Belts" "Rings"'
@@ -209,7 +220,7 @@ def ascii_comments(text):
 
 
 def merge(overlay, base, white=True, socketless_magic=True, game_bases=frozenset(), maps=None,
-          my_bases=(), my_bases_ilvl=75):
+          my_bases=(), my_bases_ilvl=75, hidden=()):
     """回傳 (疊加規則, 基底, 摘要)。overlay 可以是空字串（不套行情）。"""
     base = hide_gear(base, white, socketless_magic)
     overlay = drop_shared_bases(overlay)
@@ -217,4 +228,5 @@ def merge(overlay, base, white=True, socketless_magic=True, game_bases=frozenset
     base = trim_maps(base, **(maps or {}))
     overlay, dropped = keep_known(overlay, base, game_bases)
     overlay, same = drop_downgrades(overlay, base)
-    return ascii_comments(overlay), base, {"dropped": unknown + dropped, "same": same}
+    hide, unknown_hidden = hide_items(hidden, base, game_bases)
+    return hide + ascii_comments(overlay), base, {"dropped": unknown + unknown_hidden + dropped, "same": same}

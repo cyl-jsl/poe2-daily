@@ -16,6 +16,9 @@
   "maps_min_rare_jewellery_tier": 0,
   "maps_hide_skill_gem_up_to": 0,
 
+  "_hide_items": "完全不想看到的物品，填英文名稱；不分等級與稀有度都藏。空的就不藏。",
+  "hide_items": [],
+
   "_my_bases": "你的流派用得到的基底英文名稱。NeverSink 本來要藏的這些稀有裝，會改成小聲提示。空的就不提示。",
   "my_bases": [],
   "my_bases_min_item_level": 75,
